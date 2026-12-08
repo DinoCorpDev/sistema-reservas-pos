@@ -61,20 +61,32 @@ export function PairingForm({ onPinStep }: { onPinStep?: (pinStep: boolean) => v
   const [noPlace, setNoPlace] = useState(false);
 
   useEffect(() => {
-    const fromQr = new URLSearchParams(window.location.search).get('phone');
-    if (!fromQr) return;
+    const params = new URLSearchParams(window.location.search);
+    const phone = params.get('phone');
+    // The QR of a tablet's code in the backoffice (DEC-059): it pairs at once, nothing to type.
+    const device = params.get('pair');
+    if (!phone && !device) return;
     // The code leaves the address bar: a reload or a shared screenshot does not show it.
     window.history.replaceState(null, '', window.location.pathname);
-    setCode(fromQr.toUpperCase());
-    setPin('');
+    if (phone) {
+      setCode(phone.toUpperCase());
+      setPin('');
+      return;
+    }
+    const scanned = device!.toUpperCase();
+    setCode(scanned);
+    void pair(undefined, scanned);
+    // Runs once, when the screen opens from the QR.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function pair(withPin?: string) {
+  async function pair(withPin?: string, scanned?: string) {
+    const value = (scanned ?? code).trim();
     setBusy(true);
     setError(null);
     setNoPlace(false);
     try {
-      await pairDevice(code.trim(), withPin);
+      await pairDevice(value, withPin);
     } catch (cause) {
       if (cause instanceof PinRequiredError) {
         setPin('');
@@ -88,7 +100,7 @@ export function PairingForm({ onPinStep }: { onPinStep?: (pinStep: boolean) => v
       const codeGone = status === 401 && (reason !== 'wrong_pin' || attemptsLeft === 0);
       setPin(withPin === undefined || codeGone ? null : '');
       if (reason === 'already_paired') {
-        const name = (cause as { details?: { name?: string } }).details?.name ?? code.trim();
+        const name = (cause as { details?: { name?: string } }).details?.name ?? value;
         setNoPlace(true);
         setError(t('alreadyPaired', { name }));
         return;

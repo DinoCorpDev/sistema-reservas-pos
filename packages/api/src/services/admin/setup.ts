@@ -369,7 +369,10 @@ export async function activateOperation(
   if (!checklist.complete) {
     throw new ApiError('RULE_VIOLATION', 'The setup checklist is not complete', {
       rule: 'setup_incomplete',
-      missing: checklist.checks.filter((check) => !check.done).map((check) => check.key),
+      // What holds the activation back: a recommended check never does (DEC-059).
+      missing: checklist.checks
+        .filter((check) => !check.done && !check.optional)
+        .map((check) => check.key),
     });
   }
   if (location.setupCompletedAt) return checklist;

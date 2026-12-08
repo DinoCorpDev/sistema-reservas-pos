@@ -119,6 +119,17 @@ describe('RF-A11 · setup checklist', () => {
     ]);
   });
 
+  it('a receipt printer is recommended, not required: a location may run without printers (DEC-059)', () => {
+    const checklist = computeSetupChecklist({ ...ready, activeReceiptPrinters: 0 });
+    expect(checklist.complete).toBe(true);
+    expect(checklist.done).toBe(SETUP_CHECKS.length - 1);
+    expect(checklist.checks.filter((c) => !c.done)).toEqual([
+      { key: 'receipt_printer', done: false, missing: 1, optional: true },
+    ]);
+    const printed = computeSetupChecklist(ready).checks.find((c) => c.key === 'receipt_printer');
+    expect(printed).toEqual({ key: 'receipt_printer', done: true, optional: true });
+  });
+
   it('requires a valid Swiss UID and complete address', () => {
     const checklist = computeSetupChecklist({
       ...ready,

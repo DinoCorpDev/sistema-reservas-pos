@@ -212,6 +212,17 @@ logs web | jq -r 'select(.status >= 500) | .route' | sort | uniq -c | sort -rn
    - Para empezar de nuevo, se copia otra vez.
 6. **Manuales.** `https://DOMAIN/help/de` (alemán) y `/help/es` (español), uno por rol. Se abren desde el botón «?» de la caja y la cocina, y desde «Hilfe» en el backoffice. Se pueden imprimir.
 
+### Alta remota, sin visita (restaurante pequeño sin hub ni impresora, DEC-059)
+
+1. Crear el restaurante en `/support` (paso 1) y anotar la contraseña temporal.
+2. Llamar al dueño y darle tres cosas:
+   - el enlace del backoffice (`https://DOMAIN/login`);
+   - su correo y la contraseña temporal, **por teléfono**, nunca en el mismo mensaje que el enlace;
+   - el enlace a la guía `https://DOMAIN/help/de/setup` («Erste Schritte»).
+3. El dueño sigue la guía: completa la lista del «Resumen» y vincula sus tablets escaneando el QR de «Geräte & Stationen». La impresora de recibos aparece como «Empfohlen» y no frena la activación.
+4. Si se traba, pedirle el «Support-Zugang» y revisar con él por teléfono. Todo lo que hace soporte queda registrado.
+5. Qué necesita el local: wifi estable, una tablet para la caja y una para la cocina (iPad o Android, con Safari o Chrome al día), con cargador.
+
 ---
 
 ## 8. Instalación en el local

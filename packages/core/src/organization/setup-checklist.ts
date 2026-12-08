@@ -73,12 +73,15 @@ export interface SetupCheck {
   done: boolean;
   /** How many things are still missing, when it can be counted. */
   missing?: number;
+  /** Recommended only: it does not hold back the activation (DEC-059). */
+  optional?: true;
 }
 
 export interface SetupChecklist {
   checks: SetupCheck[];
   done: number;
   total: number;
+  /** Every required check is done: the operation can be activated. */
   complete: boolean;
 }
 
@@ -127,7 +130,8 @@ export function computeSetupChecklist(snapshot: SetupSnapshot): SetupChecklist {
     atLeast(snapshot.activePosTerminals, 'pos_terminal'),
     atLeast(snapshot.activeKitchenStations, 'kitchen_station'),
     none(snapshot.stationsWithoutOutput, 'station_output'),
-    atLeast(snapshot.activeReceiptPrinters, 'receipt_printer'),
+    // Without a printer the receipt shows on screen and prints from the browser (DEC-059).
+    { ...atLeast(snapshot.activeReceiptPrinters, 'receipt_printer'), optional: true },
     atLeast(snapshot.managersWithPin, 'manager_with_pin'),
     {
       key: 'tax_rules',
@@ -142,5 +146,10 @@ export function computeSetupChecklist(snapshot: SetupSnapshot): SetupChecklist {
     none(catalog.untranslatedProducts, 'product_translations'),
   ];
   const done = checks.filter((c) => c.done).length;
-  return { checks, done, total: checks.length, complete: done === checks.length };
+  return {
+    checks,
+    done,
+    total: checks.length,
+    complete: checks.every((c) => c.done || c.optional),
+  };
 }

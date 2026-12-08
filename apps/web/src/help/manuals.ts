@@ -7,7 +7,8 @@
 export const HELP_LANGUAGES = ['de', 'es'] as const;
 export type HelpLanguage = (typeof HELP_LANGUAGES)[number];
 
-export const HELP_ROLES = ['waiter', 'kitchen', 'manager', 'owner'] as const;
+/** `setup`: the first steps of an owner who sets up the restaurant alone, without a visit (DEC-059). */
+export const HELP_ROLES = ['setup', 'waiter', 'kitchen', 'manager', 'owner'] as const;
 export type HelpRole = (typeof HELP_ROLES)[number];
 
 export interface ManualSection {
@@ -48,12 +49,14 @@ export const HELP_CHROME: Record<
     title: 'Hilfe',
     description: 'Kurzanleitungen für jede Rolle. Auch ohne Internet auf der Kasse verfügbar.',
     roles: {
+      setup: 'Erste Schritte',
       waiter: 'Service',
       kitchen: 'Küche',
       manager: 'Kasse & Schichtleitung',
       owner: 'Inhaber/in',
     },
     roleHints: {
+      setup: 'Das Restaurant selbst einrichten: Tablets, Personal und Karte, ohne Hub und ohne Drucker',
       waiter: 'Tische, Bestellungen, Senden, Kassieren',
       kitchen: 'Bons am Küchenmonitor',
       manager: 'Schicht, Freigaben, Rückerstattung, Tagesabschluss',
@@ -67,12 +70,14 @@ export const HELP_CHROME: Record<
     title: 'Ayuda',
     description: 'Manuales cortos para cada rol. Disponibles en la caja incluso sin internet.',
     roles: {
+      setup: 'Primeros pasos',
       waiter: 'Mesero',
       kitchen: 'Cocina',
       manager: 'Caja y gerente',
       owner: 'Dueño',
     },
     roleHints: {
+      setup: 'Montar el restaurante solo: tablets, personal y carta, sin hub ni impresora',
       waiter: 'Mesas, pedidos, enviar, cobrar',
       kitchen: 'Comandas en la pantalla de cocina',
       manager: 'Turno, autorizaciones, reembolsos, cierre del día',
@@ -85,6 +90,67 @@ export const HELP_CHROME: Record<
 };
 
 const DE: Record<HelpRole, Manual> = {
+  setup: {
+    title: 'Erste Schritte: das Restaurant selbst einrichten',
+    intro:
+      'So richten Sie Zitas POS ohne Techniker-Besuch ein. Sie brauchen nur Internet (WLAN), ein Tablet für die Kasse und eines für die Küche (iPad oder Android). Ein Hub oder Drucker ist nicht nötig. Rechnen Sie mit etwa einer Stunde, je nach Grösse der Karte.',
+    sections: [
+      {
+        title: '1. Anmelden',
+        steps: [
+          'Öffnen Sie auf einem Computer oder Tablet den Link, den Sie von DINOLABS erhalten haben, und melden Sie sich mit Ihrer E-Mail und dem vorläufigen Passwort an.',
+          'Wählen Sie gleich ein eigenes Passwort («Mein Konto»).',
+          'Die «Übersicht» zeigt eine Checkliste. Arbeiten Sie sie von oben nach unten ab: Jeder Punkt hat einen Knopf, der direkt zur richtigen Seite führt.',
+        ],
+      },
+      {
+        title: '2. Restaurant, Karte und Personal',
+        steps: [
+          '«Standort»: Name, Adresse, MWST-Nummer (UID) und die Sprachen Ihrer Gäste.',
+          '«Bereiche & Tische»: Ihre Räume und Tische.',
+          '«Katalog»: Kategorien und Gerichte mit Preis inkl. MWST, Allergenen und Übersetzung.',
+          '«Mitarbeitende»: jede Person mit ihrer Rolle und einem 4- bis 6-stelligen PIN. Mindestens eine Person braucht die Rolle Schichtleitung.',
+        ],
+        tip: 'Sie müssen nicht alles am ersten Tag erfassen: Die Checkliste merkt sich, was noch fehlt.',
+      },
+      {
+        title: '3. Die Kasse auf dem Tablet koppeln',
+        steps: [
+          'Im Backoffice: «Geräte & Stationen» → «Neues Gerät», Typ Kasse, Name zum Beispiel «Kasse 1».',
+          'In der Liste beim Gerät auf «Kopplungscode erzeugen» tippen. Es erscheint ein QR-Code, 15 Minuten gültig.',
+          'Am Tablet die Kamera öffnen und den QR-Code scannen. Das Tablet öffnet die Kasse und koppelt sich von selbst; danach fragt es nach dem PIN.',
+          'Kein QR-Scanner? Auf dem Tablet im Browser die Adresse des Backoffice mit «/pos» am Ende öffnen und den Code eintippen.',
+          'Als App speichern: iPad (Safari) → Teilen-Symbol → «Zum Home-Bildschirm». Android (Chrome) → Menü ⋮ → «App installieren». Danach öffnen Sie die Kasse über das Symbol «Kasse».',
+        ],
+      },
+      {
+        title: '4. Den Küchenbildschirm koppeln',
+        steps: [
+          '«Geräte & Stationen» → Stationen: eine Station «Küche» anlegen (und «Bar», wenn die Bar eigene Bons braucht). Im «Katalog» geben Sie bei jedem Gericht an, an welche Station es geht.',
+          'Dann ein neues Gerät vom Typ Küchenmonitor anlegen. Ohne feste Station wählt die Person beim Anmelden, welche Station sie sieht.',
+          'Wie bei der Kasse: «Kopplungscode erzeugen», mit dem Küchen-Tablet scannen, «Zum Home-Bildschirm».',
+          'Ohne Drucker erscheinen die Bestellungen nur auf diesem Bildschirm. Lassen Sie das Küchen-Tablet am Strom.',
+        ],
+      },
+      {
+        title: '5. Üben und starten',
+        steps: [
+          '«Mein Plan» → «Übungsbetrieb»: Üben Sie mit Ihrem Team. Die Geräte zeigen dann ein oranges Band, nichts davon ist echt.',
+          'Wenn die Checkliste fertig ist: in der «Übersicht» auf «Betrieb aktivieren» tippen.',
+          'An der Kasse: mit dem PIN anmelden, «Kasse» → Schicht öffnen (Anfangsbestand zählen), und los geht’s.',
+        ],
+      },
+      {
+        title: 'Ohne Drucker und wenn das Internet ausfällt',
+        steps: [
+          'Beleg: Nach dem Kassieren erscheint er auf dem Bildschirm. Mit «Drucken» geht er an jeden Drucker, den das Tablet kennt (z. B. AirPrint), oder als PDF.',
+          'Fällt das Internet aus, nimmt die Kasse weiter Bestellungen auf und kassiert. Alles wird gesendet, sobald das Internet zurück ist. Die Küche sieht neue Bestellungen erst dann.',
+          'Löschen Sie nie die Browserdaten oder die App auf einem Tablet: Dort liegt, was noch nicht gesendet ist.',
+          'Hilfe von DINOLABS: «Support-Zugang» im Backoffice freigeben und uns anrufen.',
+        ],
+      },
+    ],
+  },
   waiter: {
     title: 'Service: Bestellen und Kassieren',
     intro:
@@ -252,7 +318,7 @@ const DE: Record<HelpRole, Manual> = {
         title: 'Geräte und Personal',
         steps: [
           '«Geräte & Stationen»: Kassen, Handhelds, Küchenmonitore, Drucker und Stationen (Küche, Bar, Patisserie).',
-          'Ein neues Gerät koppeln: in der Liste auf «Kopplungscode erzeugen» tippen und den Code innert 15 Minuten auf dem Gerät eingeben.',
+          'Ein neues Gerät koppeln: in der Liste auf «Kopplungscode erzeugen» tippen und innert 15 Minuten den QR-Code mit dem Tablet scannen oder den Code auf dem Gerät eingeben.',
           'Ein verlorenes Gerät deaktivieren Sie in der Liste: Es funktioniert sofort nicht mehr.',
           '«Mitarbeitende»: Personen, Rollen und PIN. Wer geht, wird deaktiviert, nicht gelöscht.',
         ],
@@ -279,6 +345,67 @@ const DE: Record<HelpRole, Manual> = {
 };
 
 const ES: Record<HelpRole, Manual> = {
+  setup: {
+    title: 'Primeros pasos: montar el restaurante solo',
+    intro:
+      'Así se monta Zitas POS sin que vaya un técnico. Solo hace falta internet (wifi), una tablet para la caja y otra para la cocina (iPad o Android). No hace falta hub ni impresora. Cuente con una hora, según el tamaño de la carta.',
+    sections: [
+      {
+        title: '1. Entrar',
+        steps: [
+          'En un computador o tablet, abra el enlace que le mandó DINOLABS y entre con su correo y la contraseña temporal.',
+          'Ponga su propia contraseña de una vez («Mi cuenta»).',
+          'El «Resumen» muestra una lista de verificación. Sígala de arriba abajo: cada punto tiene un botón que lleva a la página correcta.',
+        ],
+      },
+      {
+        title: '2. Restaurante, carta y personal',
+        steps: [
+          '«Sede»: nombre, dirección, número MWST (UID) y los idiomas de sus clientes.',
+          '«Áreas y mesas»: sus salones y mesas.',
+          '«Catálogo»: categorías y platos con precio con MWST incluida, alérgenos y traducción.',
+          '«Personal»: cada persona con su rol y un PIN de 4 a 6 dígitos. Al menos una persona necesita el rol de gerente.',
+        ],
+        tip: 'No hace falta cargar todo el primer día: la lista recuerda lo que falta.',
+      },
+      {
+        title: '3. Vincular la caja en la tablet',
+        steps: [
+          'En el backoffice: «Dispositivos y estaciones» → nuevo dispositivo, tipo caja, nombre por ejemplo «Kasse 1».',
+          'En la lista, junto al dispositivo, tocar «Generar código de vinculación». Aparece un código QR válido 15 minutos.',
+          'En la tablet, abrir la cámara y escanear el QR. La tablet abre la caja y se vincula sola; después pide el PIN.',
+          '¿Sin lector de QR? En el navegador de la tablet, abrir la dirección del backoffice con «/pos» al final y escribir el código.',
+          'Guardarla como app: iPad (Safari) → compartir → «Agregar a inicio». Android (Chrome) → menú ⋮ → «Instalar app». Desde ahí se abre la caja con el ícono «Kasse».',
+        ],
+      },
+      {
+        title: '4. Vincular la pantalla de cocina',
+        steps: [
+          '«Dispositivos y estaciones» → estaciones: crear una estación «Cocina» (y «Bar» si el bar necesita sus propias comandas). En el «Catálogo», cada plato dice a qué estación va.',
+          'Después, crear un dispositivo nuevo de tipo pantalla de cocina. Sin estación fija, la persona elige al entrar qué estación ve.',
+          'Igual que la caja: «Generar código de vinculación», escanear con la tablet de cocina y agregarla a inicio.',
+          'Sin impresora, los pedidos solo aparecen en esta pantalla. Deje la tablet de cocina conectada a la corriente.',
+        ],
+      },
+      {
+        title: '5. Practicar y arrancar',
+        steps: [
+          '«Mi plan» → «Modo práctica»: practique con su equipo. Las tablets muestran una franja naranja y nada es real.',
+          'Cuando la lista esté completa: en el «Resumen», tocar «Activar operación».',
+          'En la caja: entrar con el PIN, «Caja» → abrir turno (contar el fondo inicial), y a vender.',
+        ],
+      },
+      {
+        title: 'Sin impresora y si se va el internet',
+        steps: [
+          'Recibo: al cobrar sale en la pantalla. Con «Imprimir» va a cualquier impresora que conozca la tablet (AirPrint, por ejemplo) o a PDF.',
+          'Si se va el internet, la caja sigue tomando pedidos y cobrando. Todo se envía al volver la conexión; la cocina ve los pedidos nuevos solo entonces.',
+          'Nunca borre los datos del navegador ni la app de una tablet: ahí está lo que todavía no se ha enviado.',
+          'Ayuda de DINOLABS: habilitar el «Acceso de soporte» en el backoffice y llamarnos.',
+        ],
+      },
+    ],
+  },
   waiter: {
     title: 'Mesero: pedir y cobrar',
     intro:
@@ -446,7 +573,7 @@ const ES: Record<HelpRole, Manual> = {
         title: 'Aparatos y personal',
         steps: [
           '«Dispositivos y estaciones»: cajas, handhelds, pantallas de cocina, impresoras y estaciones (cocina, bar, pastelería).',
-          'Vincular un aparato nuevo: en la lista toca «Generar código de vinculación» y escribe el código en el aparato antes de 15 minutos.',
+          'Vincular un aparato nuevo: en la lista toca «Generar código de vinculación» y, antes de 15 minutos, escanea el QR con la tablet o escribe el código en el aparato.',
           'Un aparato perdido se desactiva en la lista: deja de funcionar al instante.',
           '«Personal»: personas, roles y PIN. Quien se va se desactiva, no se borra.',
         ],

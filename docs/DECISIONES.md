@@ -733,6 +733,17 @@ Juan (24 nov 2026) pasó el brandbook de Lalín Tapas y pidió adaptar el sistem
   - La auditoría `organization.appearance_changed` guarda colores y letras, y del logo solo su hash y tamaño.
   - Las cajas se refrescan solas porque cambia la versión de configuración.
 
+## DEC-059 · Restaurante pequeño sin hub ni impresora, montado por el dueño solo
+
+Juan lo pidió (8 dic 2026): un restaurante pequeño de Zürich va a usar el POS y nadie puede ir al local. Por ahora sin hub y sin impresoras; el dueño conecta todo solo, sin conocimientos de sistemas.
+
+- **Sin hub ya funcionaba:** las tablets sincronizan directo con la nube, el KDS trabaja contra la nube y el recibo cae al diálogo de impresión del navegador (DEC-027, DEC-031). Sin internet cada tablet sigue vendiendo y cobrando; la cocina recibe lo nuevo al volver la conexión.
+- **La impresora de recibos pasa a recomendada:** en la lista de verificación (RF-A11) el punto `receipt_printer` lleva `optional: true`. Se muestra como «Empfohlen» y no frena «Betrieb aktivieren». El 422 de la activación lista solo lo obligatorio. `station_output` sigue siendo obligatorio: sin impresora, cada estación necesita una pantalla de cocina.
+- **Vincular por QR:** el código de un aparato (caja, handheld o pantalla de cocina) se muestra con un QR que abre `/pos?pair=<código>` o `/kds?pair=<código>`. La tablet se vincula sola, sin escribir nada, y el código sale de la barra de direcciones. El hub no lleva QR: su código se escribe en el instalador. El código escrito a mano sigue igual.
+- **Guía «Erste Schritte»** (`/help/de/setup`, `/help/es/setup`): de la contraseña temporal a abrir el turno, con QR, «Zum Home-Bildschirm», práctica y qué pasa sin impresora o sin internet. Está enlazada desde la lista del «Resumen» mientras la operación no está activa.
+- **Servidor:** este cliente usa la instancia en línea (Vercel + base en Hostinger, DEC-052), con su propia organización. Es una **excepción temporal a PA-12** (datos en Suiza), elegida por Juan; el hosting en Suiza sigue abierto abajo.
+- **Para después:** impresoras en la nube con Epson Server Direct Print. La impresora consulta la nube por HTTPS y recibe ePOS-Print XML, cuyo `<command>` lleva nuestro ESC/POS tal cual. Su `printjobid` admite 30 caracteres como máximo, así que un UUID no sirve. Star CloudPRNT no acepta ESC/POS (pide StarPRNT o PNG).
+
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 
 | Decisión                                                                               | Antes de | Quién decide |

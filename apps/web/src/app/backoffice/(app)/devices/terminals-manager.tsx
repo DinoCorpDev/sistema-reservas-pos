@@ -86,12 +86,22 @@ export function TerminalsManager({
   const [pairing, setPairing] = useState<Pairing | null>(null);
 
   const pair = useServerAction(
-    async (terminal: { id: string; name: string }): Promise<ActionResult<Pairing>> => {
+    async (terminal: {
+      id: string;
+      name: string;
+      type?: string;
+    }): Promise<ActionResult<Pairing>> => {
       const result = await actions.issuePairingCode(terminal.id);
       if (!result.ok) return result;
       return {
         ok: true,
-        data: { ...result.data, kind: 'device', terminalId: terminal.id, name: terminal.name },
+        data: {
+          ...result.data,
+          kind: 'device',
+          terminalId: terminal.id,
+          name: terminal.name,
+          terminalType: terminal.type,
+        },
       };
     },
     { successMessage: false, onSuccess: setPairing },
@@ -354,7 +364,11 @@ export function TerminalsManager({
         renewing={pair.pending}
         onRenew={() =>
           pairing?.kind === 'device' &&
-          void pair.run({ id: pairing.terminalId, name: pairing.name })
+          void pair.run({
+            id: pairing.terminalId,
+            name: pairing.name,
+            type: pairing.terminalType,
+          })
         }
         onClose={() => {
           setPairing(null);

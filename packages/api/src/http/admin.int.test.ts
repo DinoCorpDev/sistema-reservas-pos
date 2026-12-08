@@ -599,8 +599,12 @@ describe('setup checklist (RF-A11, Phase 1 gate)', () => {
 
     const refused = await api.request('POST', '/setup-checklist/activate', { headers: otherAdmin });
     expect(refused.status).toBe(422);
+    // The receipt printer is only recommended: it never holds the activation back (DEC-059).
     expect(await refused.json()).toMatchObject({
-      error: { code: 'RULE_VIOLATION', details: { missing } },
+      error: {
+        code: 'RULE_VIOLATION',
+        details: { missing: missing.filter((key) => key !== 'receipt_printer') },
+      },
     });
     const [location] = await api.db
       .select()
@@ -622,7 +626,7 @@ describe('setup checklist (RF-A11, Phase 1 gate)', () => {
     const area = await call('POST', '/areas', { name: 'Saal' });
     await call('POST', '/tables', { areaId: area.id, label: '1' });
     const station = await call('POST', '/kitchen-stations', { name: 'Küche' });
-    await call('POST', '/printers', { name: 'Bondrucker', kind: 'receipt', host: '10.0.0.5' });
+    // No printer at all: a small restaurant without a hub (DEC-059).
     await call('POST', '/terminals', { name: 'Kasse 1', type: 'pos', orderNumberPrefix: 'K1' });
     // Without a display (or a printer) the kitchen's tickets would show up nowhere.
     let checklist = await call<Checklist>('GET', '/setup-checklist');
@@ -660,8 +664,11 @@ describe('setup checklist (RF-A11, Phase 1 gate)', () => {
     await call('PUT', `/catalog/products/${product.id}/stations`, { stationIds: [station.id] });
 
     checklist = await call<Checklist>('GET', '/setup-checklist');
-    expect(checklist.checks.filter((c) => !c.done)).toEqual([]);
-    expect(checklist).toMatchObject({ complete: true, done: 15, total: 15 });
+    // Only the recommended receipt printer is still open, and it does not block (DEC-059).
+    expect(checklist.checks.filter((c) => !c.done)).toEqual([
+      { key: 'receipt_printer', done: false, missing: 1, optional: true },
+    ]);
+    expect(checklist).toMatchObject({ complete: true, done: 14, total: 15 });
 
     // Activation needs location.manage (a waiter of another organization cannot either).
     const forbidden = await api.request('POST', '/setup-checklist/activate', { headers: waiter });

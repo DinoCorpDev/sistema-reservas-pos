@@ -13,16 +13,19 @@ import {
   CardTitle,
 } from '@pos/ui/card';
 import {
+  BookOpenIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CircleAlertIcon,
   CircleCheckIcon,
+  CircleDashedIcon,
   ListChecksIcon,
   ShieldCheckIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { helpLanguageOf } from '@/help/manuals';
 import { useServerAction } from '@/components/backoffice/use-server-action';
 import { formatDate } from '../format';
 import { activateOperation } from './actions';
@@ -56,11 +59,15 @@ export function SetupChecklist({
 }) {
   const t = useTranslations('checklist');
   const to = useTranslations('overview');
+  const locale = useLocale();
   const activate = useServerAction(activateOperation, { successMessage: t('activatedToast') });
   const percent = checklist.total === 0 ? 0 : Math.round((checklist.done / checklist.total) * 100);
   // A finished checklist folds away; it opens on demand. Pending items come first.
   const [expanded, setExpanded] = useState(!checklist.complete);
-  const checks = [...checklist.checks].sort((a, b) => Number(a.done) - Number(b.done));
+  // Required and open first, then recommended and open (DEC-059), then what is done.
+  const rank = (check: (typeof checklist.checks)[number]) =>
+    check.done ? 2 : check.optional ? 1 : 0;
+  const checks = [...checklist.checks].sort((a, b) => rank(a) - rank(b));
 
   return (
     <Card className={checklist.complete ? 'border-success/30' : undefined}>
@@ -84,6 +91,18 @@ export function SetupChecklist({
         <span className="text-sm font-medium tabular-nums">
           {t('progress', { done: checklist.done, total: checklist.total })}
         </span>
+        {/* Step by step for an owner who sets up alone (DEC-059). */}
+        {checklist.operationActivatedAt ? null : (
+          <Link
+            href={`/help/${helpLanguageOf(locale)}/setup`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline"
+            data-testid="setup-guide"
+          >
+            <BookOpenIcon className="size-4" aria-hidden />
+            {t('guide')}
+          </Link>
+        )}
       </CardHeader>
 
       {checklist.complete ? (
@@ -106,28 +125,35 @@ export function SetupChecklist({
             {checks.map((check) => (
               <li
                 key={check.key}
+                data-testid={`check-${check.key}`}
                 className={
                   check.done
                     ? 'flex flex-wrap items-center gap-3 rounded-lg px-3 py-1.5'
-                    : 'flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2'
+                    : check.optional
+                      ? 'flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2'
+                      : 'flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2'
                 }
               >
                 {check.done ? (
                   <CircleCheckIcon className="size-5 shrink-0 text-success" aria-hidden />
+                ) : check.optional ? (
+                  <CircleDashedIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 ) : (
                   <CircleAlertIcon className="size-5 shrink-0 text-amber-600" aria-hidden />
                 )}
                 <span className="sr-only">{check.done ? to('checkDone') : to('checkOpen')}</span>
                 <span
                   className={
-                    check.done
+                    check.done || check.optional
                       ? 'min-w-0 flex-1 text-sm text-muted-foreground'
                       : 'min-w-0 flex-1 font-medium'
                   }
                 >
                   {t(`items.${check.key}`)}
                 </span>
-                {!check.done && check.missing ? (
+                {!check.done && check.optional ? (
+                  <Badge variant="outline">{t('recommended')}</Badge>
+                ) : !check.done && check.missing ? (
                   <Badge variant="warning">{t('missing', { count: check.missing })}</Badge>
                 ) : null}
                 <Button
