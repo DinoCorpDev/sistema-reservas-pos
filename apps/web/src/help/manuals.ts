@@ -886,3 +886,43 @@ const ES: Record<HelpRole, Manual> = {
 };
 
 export const MANUALS: Record<HelpLanguage, Record<HelpRole, Manual>> = { de: DE, es: ES };
+
+export const HELP_LANGUAGE_NAMES: Record<HelpLanguage, string> = { de: 'Deutsch', es: 'Español' };
+
+/**
+ * The step before the guide, shown only in the support console (`/support/guide`): creating the
+ * restaurant with «Neues Restaurant». The owner's guide starts once the owner has the email and
+ * the temporary password.
+ */
+export const CONSOLE_START: Record<HelpLanguage, ManualSection> = {
+  de: {
+    title: '0. Das Restaurant in der Konsole anlegen',
+    steps: [
+      'Öffnen Sie die Support-Konsole: die Adresse des Systems mit /support am Ende, mit Ihrem Support-Konto.',
+      '«Organisationen» → «Neues Restaurant». Der Assistent hat vier Schritte: «Organisation», «Standort», «Inhaber:in» und «Prüfen».',
+      '«Organisation»: «Art des Betriebs» «Restaurant», «Land» «Schweiz», «Name der Organisation», «Firma (Rechtsträger)» und «Hauptsprache». Dann «Weiter».',
+      '«Standort»: Name und Firma kommen von der Organisation. «Strasse und Nr.», «PLZ», «Ort» und «Kanton» ausfüllen; die «UID-Nummer» ist optional. Die «Sprachen für Menü und Belege» und die «Küchensprache» wählen.',
+      '«Inhaber:in»: «Name», «E-Mail für die Anmeldung» und «Sprache der Oberfläche» der Person, die das Restaurant führt.',
+      '«Prüfen» → «Restaurant anlegen». Das «Temporäre Passwort» erscheint: mit «Passwort kopieren» kopieren. Es wird nur jetzt angezeigt.',
+      'E-Mail und temporäres Passwort der Person auf sicherem Weg geben (am Telefon oder persönlich). Danach geht es mit Schritt 1 dieser Anleitung weiter.',
+      'Ein neues Restaurant hat alle Funktionen («Pro»). Plan, Add-ons und Zustand ändern Sie mit der Schaltfläche neben dem Plan in der Liste. Der Plan «Café» hat keinen Küchenbildschirm: Für die Küche «Restaurant» oder «Pro» wählen.',
+      'Braucht die Inhaberin oder der Inhaber Hilfe, gewährt sie unter «Support-Zugang» einen Zugang («Zugang gewähren»), und Sie tippen in der Liste auf «Organisation öffnen». Danach «Verlassen».',
+    ],
+    tip: 'Führen Sie das Restaurant selbst, legen Sie sich als Inhaber:in mit Ihrer eigenen E-Mail an. Die Konsole dient zum Anlegen und für den Support; den Alltag erledigen Sie mit dem Konto des Restaurants.',
+  },
+  es: {
+    title: '0. Crear el restaurante en la consola',
+    steps: [
+      'Entre a la consola de soporte: la dirección del sistema con /support al final, con su cuenta de soporte.',
+      '«Organizaciones» → «Nuevo restaurante». El asistente tiene cuatro pasos: «Organización», «Sede», «Propietario/a» y «Revisar».',
+      '«Organización»: «Tipo de negocio» «Restaurante», «País» «Suiza», «Nombre de la organización», «Razón social (entidad legal)» e «Idioma principal». Luego «Siguiente».',
+      '«Sede»: el nombre y la razón social ya vienen de la organización. Complete «Calle y número», «Código postal», «Ciudad» y «Cantón»; el «Número UID» es opcional. Marque los «Idiomas para el menú y los recibos» y elija el «Idioma de cocina».',
+      '«Propietario/a»: «Nombre», «Correo electrónico para iniciar sesión» e «Idioma de la interfaz» de la persona que va a manejar el restaurante.',
+      '«Revisar» → «Crear restaurante». Aparece la «Contraseña temporal»: cópiela con «Copiar contraseña». Solo se muestra esta vez.',
+      'Entregue el correo y la contraseña temporal a esa persona por un canal seguro (por teléfono o en persona). Desde ahí sigue el paso 1 de esta guía.',
+      'Un restaurante nuevo tiene todas las funciones («Pro»). El plan, los add-ons y el estado se cambian con el botón junto al plan, en la lista. El plan «Café» no trae pantalla de cocina: para la cocina, «Restaurant» o «Pro».',
+      'Si la persona propietaria necesita ayuda, ella da acceso en «Acceso de soporte» («Otorgar acceso») y usted toca «Abrir organización» en la lista. Al terminar, «Salir».',
+    ],
+    tip: 'Si usted mismo va a manejar el restaurante, créelo con usted como propietario y su propio correo. La consola sirve para crear restaurantes y dar soporte; el día a día se hace con la cuenta del restaurante.',
+  },
+};

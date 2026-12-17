@@ -415,7 +415,15 @@
       "label": "Consola",
       "organizations": "Organizaciones",
       "status": "Estado",
-      "plans": "Planes"
+      "plans": "Planes",
+      "guide": "Guía"
+    },
+    "guide": {
+      "title": "Guía paso a paso",
+      "description": "Crear un restaurante y dejarlo funcionando con internet, sin hub: de la consola al cierre del día.",
+      "language": "Idioma de la guía",
+      "share": "Versión para compartir",
+      "shareHint": "Este enlace se le puede enviar a la persona propietaria: no necesita sesión y se puede imprimir."
     },
     "status": {
       "title": "Estado de la plataforma",

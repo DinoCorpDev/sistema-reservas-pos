@@ -415,7 +415,15 @@
       "label": "Konsole",
       "organizations": "Organisationen",
       "status": "Status",
-      "plans": "Pläne"
+      "plans": "Pläne",
+      "guide": "Anleitung"
+    },
+    "guide": {
+      "title": "Schritt-für-Schritt-Anleitung",
+      "description": "Ein Restaurant anlegen und mit Internet, ohne Hub, in Betrieb nehmen: von der Konsole bis zum Tagesabschluss.",
+      "language": "Sprache der Anleitung",
+      "share": "Version zum Weitergeben",
+      "shareHint": "Diesen Link können Sie der Inhaberin oder dem Inhaber schicken: ohne Anmeldung und druckbar."
     },
     "status": {
       "title": "Plattformstatus",

@@ -4,13 +4,12 @@ import type { ReactNode } from 'react';
 import { PrintButton } from '@/components/print-button';
 import {
   HELP_CHROME,
+  HELP_LANGUAGE_NAMES,
   HELP_LANGUAGES,
   HELP_ROLES,
   type HelpLanguage,
   type HelpRole,
 } from './manuals';
-
-const LANGUAGE_NAMES: Record<HelpLanguage, string> = { de: 'Deutsch', es: 'Español' };
 
 /** Header of the manuals: the roles, the language and printing (RNF-21). */
 export function HelpShell({
@@ -43,7 +42,7 @@ export function HelpShell({
                     code === lang && 'bg-accent',
                   )}
                 >
-                  {LANGUAGE_NAMES[code]}
+                  {HELP_LANGUAGE_NAMES[code]}
                 </Link>
               ))}
             </nav>

@@ -415,7 +415,15 @@
       "label": "Console",
       "organizations": "Organizations",
       "status": "Status",
-      "plans": "Plans"
+      "plans": "Plans",
+      "guide": "Guide"
+    },
+    "guide": {
+      "title": "Step-by-step guide",
+      "description": "Create a restaurant and get it running over the internet, without a hub: from the console to the day’s close.",
+      "language": "Guide language",
+      "share": "Version to share",
+      "shareHint": "You can send this link to the owner: no sign-in needed, and it prints."
     },
     "status": {
       "title": "Platform status",
