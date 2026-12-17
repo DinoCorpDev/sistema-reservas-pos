@@ -149,7 +149,7 @@
     "title": "Configuración",
     "subtitle": "Lo que falta para que la sede pueda operar.",
     "progress": "{done} de {total} completados",
-    "guide": "Abrir la guía «Primeros pasos»",
+    "guide": "Abrir la guía «Paso a paso»",
     "complete": "Todo listo. Ya puede activar la operación.",
     "activate": "Activar operación",
     "activated": "Operación activa desde el {date}",

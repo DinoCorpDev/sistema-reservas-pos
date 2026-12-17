@@ -149,7 +149,7 @@
     "title": "Configuration",
     "subtitle": "Ce qui manque encore pour que l’établissement puisse fonctionner.",
     "progress": "{done} sur {total} terminés",
-    "guide": "Ouvrir le guide « Premiers pas »",
+    "guide": "Ouvrir le guide pas à pas",
     "complete": "Tout est prêt. Vous pouvez activer l’exploitation.",
     "activate": "Activer l’exploitation",
     "activated": "Exploitation active depuis le {date}",

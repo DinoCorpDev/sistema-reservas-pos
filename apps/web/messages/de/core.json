@@ -149,7 +149,7 @@
     "title": "Einrichtung",
     "subtitle": "Was noch fehlt, bevor der Standort arbeiten kann.",
     "progress": "{done} von {total} erledigt",
-    "guide": "Anleitung «Erste Schritte» öffnen",
+    "guide": "Anleitung «Schritt für Schritt» öffnen",
     "complete": "Alles bereit. Sie können den Betrieb aktivieren.",
     "activate": "Betrieb aktivieren",
     "activated": "Betrieb aktiv seit {date}",

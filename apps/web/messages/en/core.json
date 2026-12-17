@@ -149,7 +149,7 @@
     "title": "Setup",
     "subtitle": "What’s still missing before the location can operate.",
     "progress": "{done} of {total} done",
-    "guide": "Open the «First steps» guide",
+    "guide": "Open the step-by-step guide",
     "complete": "All set. You can activate operation.",
     "activate": "Activate operation",
     "activated": "Operating since {date}",

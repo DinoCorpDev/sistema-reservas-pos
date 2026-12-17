@@ -149,7 +149,7 @@
     "title": "Configurazione",
     "subtitle": "Cosa manca ancora prima che la sede possa operare.",
     "progress": "{done} di {total} completati",
-    "guide": "Apri la guida «Primi passi»",
+    "guide": "Apri la guida passo passo",
     "complete": "Tutto pronto. Può attivare l’esercizio.",
     "activate": "Attiva l’esercizio",
     "activated": "Esercizio attivo dal {date}",

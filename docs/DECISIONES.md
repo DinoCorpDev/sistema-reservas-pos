@@ -744,6 +744,19 @@ Juan lo pidió (8 dic 2026): un restaurante pequeño de Zürich va a usar el POS
 - **Servidor:** este cliente usa la instancia en línea (Vercel + base en Hostinger, DEC-052), con su propia organización. Es una **excepción temporal a PA-12** (datos en Suiza), elegida por Juan; el hosting en Suiza sigue abierto abajo.
 - **Para después:** impresoras en la nube con Epson Server Direct Print. La impresora consulta la nube por HTTPS y recibe ePOS-Print XML, cuyo `<command>` lleva nuestro ESC/POS tal cual. Su `printjobid` admite 30 caracteres como máximo, así que un UUID no sirve. Star CloudPRNT no acepta ESC/POS (pide StarPRNT o PNG).
 
+## DEC-060 · Todo por internet, sin hub, con la guía «Paso a paso» para quien lo opera
+
+Juan lo pidió (16 dic 2026): el POS pasa a un compañero en Suiza que lo monta y lo opera todo. Ya no se usa hub: todo va por internet, contra la instancia en línea (Vercel + base en Hostinger, DEC-052 y DEC-059).
+
+- **La guía `setup` pasa a ser el paso a paso completo, en una sola página** (`/help/de/setup`, `/help/es/setup`): antes de empezar, entrar, sede, mesas, estaciones, carta, personal, dispositivos, vincular por QR, práctica, activar, abrir el día, servicio, cerrar turno y Z, qué hacer sin internet, números y cambios del día a día. Se llama «Schritt für Schritt» / «Paso a paso». La clave `setup` y su enlace desde la lista del «Resumen» no cambian.
+- **Sin hub no hay impresoras de red:** solo el hub imprime (DEC-031). La guía pide dejar vacías «Direcciones de los hubs» y la impresora de cada estación, y no crear aparatos de tipo hub ni impresoras. Cada estación tiene su pantalla de cocina; el recibo sale en pantalla y se imprime con el diálogo del navegador (AirPrint o PDF).
+- **Práctica antes de vincular:** las tablets se vinculan primero a la copia de práctica; «Copiar de nuevo» las desvincula y después se vinculan a los aparatos reales, que siguen libres. Así no hace falta desvincular aparatos reales.
+- **Manuales de mesero y cocina:** ya no mencionan el estado «Local (hub)» ni la red local, y dicen qué pasa sin internet.
+- **Qué significa para RNF-02 (24 h sin internet):** cada tablet sigue vendiendo y cobrando sin conexión, pero la cocina no recibe comandas nuevas y no se puede cerrar el Z ni vincular una tablet hasta que vuelve la conexión. La guía lo cubre con la comanda en persona y el hotspot de un teléfono como plan B. Es el riesgo conocido de operar sin hub.
+- **El código del hub se queda** (`apps/hub`, `docs/SYNC.md` §11, `OPERACIONES.md` §8): sigue probado y sirve si un local lo necesita más adelante.
+- La excepción a PA-12 (datos fuera de Suiza) de DEC-059 sigue igual.
+- **Probada de punta a punta (17 dic 2026)** con un restaurante nuevo, como lo haría el compañero: alta desde soporte, configuración, práctica, vinculación por QR, un día con efectivo, tarjeta, barra, una venta sin internet y el Z. Ajustes que dejó la prueba en la guía: el botón se llama «Vincular» / «Koppeln»; la cocina necesita su propia persona con PIN, porque una persona solo tiene sesión en una tablet a la vez; un código que falla se repite con otro; la práctica se vuelve a copiar si cambian la carta o el personal; y la mesa se libera con «Servido» / «Entregado», no solo con el pago (RN-12).
+
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 
 | Decisión                                                                               | Antes de | Quién decide |
