@@ -20,6 +20,7 @@
     "db:seed": "tsx src/scripts/seed.ts",
     "db:setup": "tsx src/scripts/setup.ts",
     "staff:add": "tsx src/scripts/staff.ts",
+    "support:bootstrap": "tsx src/scripts/support-bootstrap.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

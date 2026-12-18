@@ -758,6 +758,19 @@ Juan lo pidió (16 dic 2026): el POS pasa a un compañero en Suiza que lo monta 
 - **También en la consola de soporte** (`/support/guide`, «Guía» en su menú), porque quien opera también crea los restaurantes: un paso 0, «Crear el restaurante en la consola», con las palabras del asistente «Nuevo restaurante», y después la guía completa, en alemán o español. Ese paso no va en la guía pública (`/help/<lang>/setup`): esa es la que se le envía a la persona propietaria, y la página de la consola la enlaza.
 - **Probada de punta a punta (17 dic 2026)** con un restaurante nuevo, como lo haría el compañero: alta desde soporte, configuración, práctica, vinculación por QR, un día con efectivo, tarjeta, barra, una venta sin internet y el Z. Ajustes que dejó la prueba en la guía: el botón se llama «Vincular» / «Koppeln»; la cocina necesita su propia persona con PIN, porque una persona solo tiene sesión en una tablet a la vez; un código que falla se repite con otro; la práctica se vuelve a copiar si cambian la carta o el personal; y la mesa se libera con «Servido» / «Entregado», no solo con el pago (RN-12).
 
+## DEC-061 · Llave de emergencia para la cuenta de soporte cuando nadie llega a la base
+
+Juan lo pidió (18 dic 2026). En Vercel nadie tiene la `DATABASE_URL` de Hostinger: se guardó como «sensitive» y no se puede leer, ni en el panel ni por la API. Sin ella no se puede correr `staff:add`, así que no había cómo crear una cuenta de soporte nueva.
+
+- **La compilación de la web corre antes `pnpm --filter @pos/db support:bootstrap`.**
+  - Sin `SUPPORT_BOOTSTRAP_EMAIL` ni `SUPPORT_BOOTSTRAP_PASSWORD` no hace nada.
+  - Con las dos, crea esa cuenta de `/support`, o le pone esa contraseña y la reactiva, igual que `staff:add`. `SUPPORT_BOOTSTRAP_NAME` es el nombre visible, opcional.
+- **La contraseña la elige quien pone las variables** (mínimo 12 caracteres) y nunca se imprime. Los espacios y saltos de línea al inicio o al final no cuentan, porque al pegar suelen colarse.
+- **Si los datos no sirven, la compilación falla** con un mensaje y no se publica nada: sigue la versión anterior.
+- **Turbo declara las tres variables en `build`.** Así las pasa a la tarea (modo estricto), y su hash cambia la clave de caché: un «Redeploy» después de ponerlas compila de verdad. Turbo guarda solo el hash del valor.
+- **Uso:** se ponen las variables en Vercel, solo para Production; después «Redeploy», se entra a `/support` y se borran. La cuenta queda. Sirve también para cambiarle la contraseña a una cuenta existente, por ejemplo si la base se sembró sin `SEED_SUPPORT_PASSWORD` (DEC-052).
+- `staff:add` y la llave comparten `upsertSupportStaff()` (`packages/db/src/support-staff.ts`, con test de integración). En Docker (Suiza) y en CI esas variables no existen, así que el paso no hace nada.
+
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 
 | Decisión                                                                               | Antes de | Quién decide |

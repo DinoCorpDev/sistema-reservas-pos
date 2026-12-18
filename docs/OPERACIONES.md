@@ -223,6 +223,18 @@ logs web | jq -r 'select(.status >= 500) | .route' | sort | uniq -c | sort -rn
 4. Si se traba, pedirle el «Support-Zugang» y revisar con él por teléfono. Todo lo que hace soporte queda registrado.
 5. Qué necesita el local: wifi estable, una tablet para la caja y una para la cocina (iPad o Android, con Safari o Chrome al día), con cargador.
 
+### Cuenta de soporte en Vercel (llave de emergencia, DEC-061)
+
+Donde nadie tiene la `DATABASE_URL` (Vercel la guarda como «sensitive»), la cuenta de soporte se crea en el propio deploy:
+
+1. Vercel → el proyecto → Settings → Environment Variables, solo para **Production**:
+   - `SUPPORT_BOOTSTRAP_EMAIL`: el correo de la cuenta;
+   - `SUPPORT_BOOTSTRAP_PASSWORD`: la contraseña, de al menos 12 caracteres, marcada como «Sensitive»;
+   - `SUPPORT_BOOTSTRAP_NAME` (opcional): el nombre visible.
+2. Deployments → el último → «Redeploy». En el log de la compilación aparece `✓ support:bootstrap: support account … created`, o `updated` si la cuenta ya existía.
+3. Entrar a `https://DOMAIN/support` con ese correo y esa contraseña.
+4. Borrar las tres variables. La cuenta queda; si algún día se pierde la contraseña, se repite.
+
 ---
 
 ## 8. Instalación en el local

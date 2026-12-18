@@ -13,6 +13,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["SUPPORT_BOOTSTRAP_EMAIL", "SUPPORT_BOOTSTRAP_NAME", "SUPPORT_BOOTSTRAP_PASSWORD"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "typecheck": {
