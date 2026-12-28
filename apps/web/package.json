@@ -10,7 +10,8 @@
     "start": "next start --port 3000",
     "typecheck": "next typegen && tsc --noEmit && tsc -p src/sw --noEmit",
     "e2e": "node scripts/playwright.mjs test",
-    "e2e:install": "node scripts/playwright.mjs install chromium"
+    "e2e:install": "node scripts/playwright.mjs install chromium",
+    "guide:shots": "node scripts/playwright.mjs test -c playwright.guide.config.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "catalog:",

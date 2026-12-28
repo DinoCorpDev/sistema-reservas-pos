@@ -12,6 +12,7 @@
     "src/**/*.tsx",
     ".next/types/**/*.ts",
     "e2e/**/*.ts",
+    "guide/**/*.ts",
     "*.ts"
   ],
   "exclude": ["node_modules", "src/sw"]

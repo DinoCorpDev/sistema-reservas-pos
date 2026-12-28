@@ -15,15 +15,24 @@ import {
 export function HelpShell({
   lang,
   role,
+  wide = false,
   children,
 }: {
   lang: HelpLanguage;
   role: HelpRole | null;
+  /** Room for pictures side by side. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const chrome = HELP_CHROME[lang];
   return (
-    <main lang={lang} className="mx-auto grid max-w-3xl gap-6 px-4 py-6 print:max-w-none">
+    <main
+      lang={lang}
+      className={cn(
+        'mx-auto grid grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 print:max-w-none',
+        wide ? 'max-w-6xl' : 'max-w-3xl',
+      )}
+    >
       <header className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold">

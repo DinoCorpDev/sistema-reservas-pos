@@ -775,6 +775,19 @@ Juan lo pidió (18 dic 2026). En Vercel nadie tiene la `DATABASE_URL` de Hosting
 - **Uso:** se ponen las variables en Vercel, solo para Production; después «Redeploy», se entra a `/support` y se borran. La cuenta queda. Sirve también para cambiarle la contraseña a una cuenta existente, por ejemplo si la base se sembró sin `SEED_SUPPORT_PASSWORD` (DEC-052).
 - `staff:add` y la llave comparten `upsertSupportStaff()` (`packages/db/src/support-staff.ts`, con test de integración). En Docker (Suiza) y en CI esas variables no existen, así que el paso no hace nada.
 
+## DEC-062 · La guía paso a paso, en imágenes
+
+Juan lo pidió (28 dic 2026): quienes recibieron la guía (DEC-060) la entendían, pero querían algo mucho más fácil, con dibujos y capturas de pantalla.
+
+- **Cada paso es una tira de imágenes con una frase corta.** Son los mismos 18 pasos (más el paso 0 de la consola), agrupados en cuatro partes: «Preparar», «Conectar», «Cada día» y «Si algo pasa». El texto completo de DEC-060 no se pierde: queda en «Más detalles», dentro de cada paso.
+- **Se ve en los mismos sitios:** `/help/{de,es}/setup` y la consola (`/support/guide`). Las otras ayudas (mesero, cocina, caja, propietario) siguen en texto.
+- **Las capturas salen de las pantallas reales**, en alemán y en español. `pnpm --filter @pos/web guide:shots` crea un restaurante de ejemplo en su propia base (`<db>_guide`), recorre la guía entera, desde crearlo hasta el cierre Z, y guarda cada imagen con la posición exacta de cada botón. **Cuando cambie una pantalla de la guía, se vuelve a correr.**
+- **Los números se dibujan encima en la página**, no en la imagen: el `[1]` de la frase y el de la captura son el mismo dato.
+- **Los dibujos son SVG propios** (`apps/web/src/help/drawings.tsx`), para lo que una captura no muestra: los aparatos, las personas y el camino de un pedido. Sin servicios externos ni licencias.
+- **Los QR de las capturas llevan encima «EJEMPLO»**, para que nadie intente escanear la guía. Los datos son inventados y la base se borra en cada corrida.
+- Las imágenes (`apps/web/public/help`) no entran en lo que la caja y la cocina guardan para funcionar sin internet: esta guía se lee con conexión.
+- `e2e/help.spec.ts` comprueba, en los dos idiomas, que todas las imágenes cargan y que cada número nombrado está en su captura.
+
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 
 | Decisión                                                                               | Antes de | Quién decide |

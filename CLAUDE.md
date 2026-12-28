@@ -77,6 +77,7 @@ pnpm test:integration    # contra MySQL real, en bases propias que se recrean (`
 pnpm build
 pnpm e2e:install         # una vez: Chromium de Playwright en .cache/ms-playwright (PLAYWRIGHT_BROWSERS_PATH del .env)
 pnpm e2e                 # Playwright en :3100 contra su propia base `<db>_e2e` (requiere build y MySQL arriba)
+pnpm --filter @pos/web guide:shots   # capturas de la guía en imágenes desde las pantallas reales (DEC-062; requiere build y MySQL arriba)
 pnpm --filter @pos/db outbox:work   # publicador del outbox (sin consumidores externos hasta la Fase 5)
 pnpm --filter @pos/hub dev          # hub de la LAN en :4100 (HUB_PAIRING_CODE la primera vez; ver docs/SYNC.md §11.2)
 pnpm --filter @pos/hub fake-printer # impresora ESC/POS simulada en :9100 que muestra las comandas en la consola

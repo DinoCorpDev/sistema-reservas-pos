@@ -7,16 +7,14 @@ import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { PageHeader } from '@/components/backoffice/page-header';
-import { ManualSections } from '@/help/manual-sections';
 import {
-  CONSOLE_START,
-  HELP_CHROME,
   HELP_LANGUAGE_NAMES,
   HELP_LANGUAGES,
   helpLanguageOf,
   isHelpLanguage,
   MANUALS,
 } from '@/help/manuals';
+import { PictureGuide } from '@/help/picture-sections';
 
 export const metadata: Metadata = { title: 'Guide' };
 
@@ -67,7 +65,7 @@ export default async function ConsoleGuidePage({
           </nav>
         }
       />
-      <div className="grid max-w-3xl gap-6">
+      <div className="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6">
         <Alert>
           {t('guide.shareHint')}{' '}
           <Link
@@ -83,10 +81,7 @@ export default async function ConsoleGuidePage({
             <h2 className="text-xl font-semibold">{manual.title}</h2>
             <p className="text-muted-foreground">{manual.intro}</p>
           </div>
-          <ManualSections
-            sections={[CONSOLE_START[lang], ...manual.sections]}
-            tipLabel={HELP_CHROME[lang].tip}
-          />
+          <PictureGuide lang={lang} withConsole />
         </article>
       </div>
     </>

@@ -218,7 +218,7 @@ logs web | jq -r 'select(.status >= 500) | .route' | sort | uniq -c | sort -rn
 2. Llamar al dueño y darle tres cosas:
    - el enlace del backoffice (`https://DOMAIN/login`);
    - su correo y la contraseña temporal, **por teléfono**, nunca en el mismo mensaje que el enlace;
-   - el enlace a la guía `https://DOMAIN/help/de/setup` («Schritt für Schritt»; en español `/help/es/setup`, «Paso a paso»). Cubre todo, del primer ingreso al cierre Z, sin hub (DEC-060).
+   - el enlace a la guía `https://DOMAIN/help/de/setup` («Schritt für Schritt»; en español `/help/es/setup`, «Paso a paso»). Cubre todo, del primer ingreso al cierre Z, sin hub (DEC-060), con capturas y dibujos en cada paso (DEC-062).
 3. El dueño sigue la guía: completa la lista del «Resumen» y vincula sus celulares y tablets con el código de «Geräte & Stationen» (en Android, escaneando el QR; en iPhone y iPad, escribiéndolo en la app ya guardada en inicio). La impresora de recibos aparece como «Empfohlen» y no frena la activación.
 4. Si se traba, pedirle el «Support-Zugang» y revisar con él por teléfono. Todo lo que hace soporte queda registrado.
 5. Qué necesita el local: wifi estable, un celular o una tablet para la caja y otro para la cocina (iPhone, iPad o Android, con Safari o Chrome al día), con cargador.

@@ -33,3 +33,45 @@ test('the till opens the manual of its role, in German and in Spanish', async ({
   expect(missing?.status()).toBe(404);
   await manual.close();
 });
+
+/**
+ * The setup guide in pictures (DEC-062): in both languages every screenshot loads, each number
+ * named in a sentence is drawn on its picture, and the whole text of a step opens on demand.
+ */
+for (const lang of ['de', 'es']) {
+  test(`the setup guide shows its pictures in ${lang}`, async ({ page }) => {
+    await page.goto(`/help/${lang}/setup`);
+    await expect(page.getByTestId('guide-step')).toHaveCount(18);
+
+    const pictures = page.getByTestId('guide-picture');
+    const problems = await pictures.evaluateAll(async (items) => {
+      const found: string[] = [];
+      for (const item of items) {
+        const image = item.querySelector('img');
+        if (!image) continue;
+        image.loading = 'eager';
+        const name = image.getAttribute('src') ?? '';
+        await image.decode().catch(() => found.push(`${name} does not load`));
+        const drawn = [...item.querySelectorAll('[data-testid=guide-mark]')].map((mark) =>
+          mark.textContent.trim(),
+        );
+        const named = new Set(
+          [...(item.querySelector('p')?.querySelectorAll('[data-mark]') ?? [])].map((mark) =>
+            mark.textContent.trim(),
+          ),
+        );
+        if ([...named].sort().join() !== drawn.join()) {
+          found.push(`${name}: the text names ${[...named].join()} and shows ${drawn.join()}`);
+        }
+      }
+      return found;
+    });
+    expect(problems).toEqual([]);
+
+    const step = page.locator('#step-9');
+    const details = step.locator('details');
+    await expect(details.getByRole('listitem').first()).toBeHidden();
+    await details.locator('summary').click();
+    await expect(details.getByRole('listitem').first()).toBeVisible();
+  });
+}
