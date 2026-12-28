@@ -39,7 +39,7 @@
     "pair": "Genera codice di abbinamento",
     "pairingTitle": "Codice di abbinamento per {name}",
     "pairingInstruction": "Da inserire sul dispositivo: apra la cassa o lo schermo cucina sul dispositivo e digiti questo codice durante l’abbinamento.",
-    "pairingInstructionQr": "Apra la fotocamera del tablet e scansioni il codice QR: il dispositivo si abbina da solo. Oppure apra la cassa o lo schermo cucina sul dispositivo e digiti il codice.",
+    "pairingInstructionQr": "Apra la fotocamera del telefono o del tablet e scansioni il codice QR: il dispositivo si abbina da solo. Oppure apra la cassa o lo schermo cucina sul dispositivo e digiti il codice.",
     "pairingQrLabel": "Codice QR per abbinare {name}",
     "pairingValidUntil": "Valido fino alle {time} (15 minuti)",
     "pairingRemaining": "Valido ancora {remaining}",

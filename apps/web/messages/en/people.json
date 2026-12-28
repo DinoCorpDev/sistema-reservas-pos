@@ -39,7 +39,7 @@
     "pair": "Generate pairing code",
     "pairingTitle": "Pairing code for {name}",
     "pairingInstruction": "Enter it on the device: open the POS register or kitchen display on the device and type in this code when pairing.",
-    "pairingInstructionQr": "Open the tablet’s camera and scan the QR code: the device pairs by itself. Or open the POS register or kitchen display on the device and type in the code.",
+    "pairingInstructionQr": "Open the camera of the phone or tablet and scan the QR code: the device pairs by itself. Or open the POS register or kitchen display on the device and type in the code.",
     "pairingQrLabel": "QR code to pair {name}",
     "pairingValidUntil": "Valid until {time} (15 minutes)",
     "pairingRemaining": "Valid for another {remaining}",

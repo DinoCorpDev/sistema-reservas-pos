@@ -219,9 +219,9 @@ logs web | jq -r 'select(.status >= 500) | .route' | sort | uniq -c | sort -rn
    - el enlace del backoffice (`https://DOMAIN/login`);
    - su correo y la contraseña temporal, **por teléfono**, nunca en el mismo mensaje que el enlace;
    - el enlace a la guía `https://DOMAIN/help/de/setup` («Schritt für Schritt»; en español `/help/es/setup`, «Paso a paso»). Cubre todo, del primer ingreso al cierre Z, sin hub (DEC-060).
-3. El dueño sigue la guía: completa la lista del «Resumen» y vincula sus tablets escaneando el QR de «Geräte & Stationen». La impresora de recibos aparece como «Empfohlen» y no frena la activación.
+3. El dueño sigue la guía: completa la lista del «Resumen» y vincula sus celulares y tablets con el código de «Geräte & Stationen» (en Android, escaneando el QR; en iPhone y iPad, escribiéndolo en la app ya guardada en inicio). La impresora de recibos aparece como «Empfohlen» y no frena la activación.
 4. Si se traba, pedirle el «Support-Zugang» y revisar con él por teléfono. Todo lo que hace soporte queda registrado.
-5. Qué necesita el local: wifi estable, una tablet para la caja y una para la cocina (iPad o Android, con Safari o Chrome al día), con cargador.
+5. Qué necesita el local: wifi estable, un celular o una tablet para la caja y otro para la cocina (iPhone, iPad o Android, con Safari o Chrome al día), con cargador.
 
 ### Cuenta de soporte en Vercel (llave de emergencia, DEC-061)
 
@@ -245,8 +245,8 @@ Donde nadie tiene la `DATABASE_URL` (Vercel la guarda como «sensitive»), la cu
 - **Tablets y teléfonos:**
   - abrir `https://DOMAIN/pos` (o `/kds` para la cocina);
   - vincular con el código de «Dispositivos y estaciones» (válido 15 min);
-  - instalar con «Agregar a pantalla de inicio»: la app queda como «Kasse» o «Küche», con su propio ícono.
-  - **Nunca** borrar los datos del navegador de una tablet: ahí se guarda lo pendiente de enviar.
+  - instalar con «Agregar a pantalla de inicio»: la app queda como «Kasse» o «Küche», con su propio ícono. En iPhone y iPad, instalar **antes** de vincular y escribir el código dentro de la app: no comparte sus datos con Safari;
+  - **Nunca** borrar los datos del navegador de una tablet o un celular: ahí se guarda lo pendiente de enviar.
 - **Impresoras:** térmicas ESC/POS por red (TCP 9100). Se dan de alta en «Dispositivos y estaciones» con su IP y se prueban con «Testdruck».
 - **Hub:** un mini PC Linux (Debian o Ubuntu) siempre encendido en la LAN, con Docker y su plugin `compose`.
   1. En el backoffice, en «Dispositivos y estaciones», crear un aparato de tipo «Hub» y generar su código de vinculación (válido 15 min).

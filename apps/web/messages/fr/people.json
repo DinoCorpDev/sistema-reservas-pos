@@ -39,7 +39,7 @@
     "pair": "Générer un code d’appairage",
     "pairingTitle": "Code d’appairage pour {name}",
     "pairingInstruction": "À saisir sur l’appareil : ouvrez la caisse ou l’écran de cuisine sur l’appareil et tapez ce code lors de l’appairage.",
-    "pairingInstructionQr": "Ouvrez l’appareil photo de la tablette et scannez le code QR : l’appareil se couple tout seul. Ou ouvrez la caisse ou l’écran de cuisine sur l’appareil et tapez le code.",
+    "pairingInstructionQr": "Ouvrez l’appareil photo du téléphone ou de la tablette et scannez le code QR : l’appareil se couple tout seul. Ou ouvrez la caisse ou l’écran de cuisine sur l’appareil et tapez le code.",
     "pairingQrLabel": "Code QR pour coupler {name}",
     "pairingValidUntil": "Valable jusqu’à {time} (15 minutes)",
     "pairingRemaining": "Encore valable {remaining}",

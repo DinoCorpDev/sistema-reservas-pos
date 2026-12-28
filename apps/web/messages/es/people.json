@@ -39,7 +39,7 @@
     "pair": "Generar código de vinculación",
     "pairingTitle": "Código de vinculación para {name}",
     "pairingInstruction": "Ingréselo en el dispositivo: abra la caja o la pantalla de cocina en el dispositivo y escriba este código al vincularlo.",
-    "pairingInstructionQr": "Abra la cámara de la tablet y escanee el código QR: el dispositivo se vincula solo. O abra la caja o la pantalla de cocina en el dispositivo y escriba el código.",
+    "pairingInstructionQr": "Abra la cámara del celular o de la tablet y escanee el código QR: el dispositivo se vincula solo. O abra la caja o la pantalla de cocina en el dispositivo y escriba el código.",
     "pairingQrLabel": "Código QR para vincular {name}",
     "pairingValidUntil": "Válido hasta {time} (15 minutos)",
     "pairingRemaining": "Válido por {remaining} más",
@@ -63,7 +63,7 @@
     "stationAtSignIn": "Elegir al iniciar sesión",
     "device": "Dispositivo",
     "pairShort": "Vincular",
-    "emptyHint": "Cree una caja, un handheld o una pantalla de cocina y vincúlelo con un código.",
+    "emptyHint": "Cree una caja, un dispositivo móvil o una pantalla de cocina y vincúlelo con un código.",
     "assignment": "Cocina e impresora"
   },
   "stations": {

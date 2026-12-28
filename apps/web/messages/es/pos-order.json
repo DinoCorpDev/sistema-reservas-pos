@@ -268,7 +268,7 @@
     },
     "routing": {
       "confirmTitle": "No hay nadie en {stations}",
-      "confirmDescription": "Nadie ha iniciado sesión en la tablet de {stations}. ¿Seguro que quiere enviarlo? {count, plural, one {La posición se enviará} other {Las # posiciones se enviarán}} a {targets}.",
+      "confirmDescription": "Nadie ha iniciado sesión en la pantalla de cocina de {stations}. ¿Seguro que quiere enviarlo? {count, plural, one {La posición se enviará} other {Las # posiciones se enviarán}} a {targets}.",
       "line": "{count, plural, one {# posición} other {# posiciones}} de {from} → {to}",
       "cancel": "Cancelar",
       "confirm": "Sí, enviar a {targets}",

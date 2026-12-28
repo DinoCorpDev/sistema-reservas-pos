@@ -39,7 +39,7 @@
     "pair": "Kopplungscode erzeugen",
     "pairingTitle": "Kopplungscode für {name}",
     "pairingInstruction": "Auf dem Gerät eingeben: Kasse oder Küchenbildschirm auf dem Gerät öffnen und diesen Code beim Koppeln eintippen.",
-    "pairingInstructionQr": "Öffnen Sie die Kamera des Tablets und scannen Sie den QR-Code: Das Gerät koppelt sich von selbst. Oder öffnen Sie Kasse bzw. Küchenbildschirm auf dem Gerät und tippen Sie den Code ein.",
+    "pairingInstructionQr": "Öffnen Sie die Kamera des Handys oder Tablets und scannen Sie den QR-Code: Das Gerät koppelt sich von selbst. Oder öffnen Sie Kasse bzw. Küchenbildschirm auf dem Gerät und tippen Sie den Code ein.",
     "pairingQrLabel": "QR-Code zum Koppeln von {name}",
     "pairingValidUntil": "Gültig bis {time} (15 Minuten)",
     "pairingRemaining": "Noch {remaining} gültig",
