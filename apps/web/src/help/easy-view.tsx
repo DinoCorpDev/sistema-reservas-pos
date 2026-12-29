@@ -116,8 +116,16 @@ function Shell({
   );
 }
 
+/**
+ * A drawing to tap. Under the mouse it rises, its words turn teal like «Next» and the drawing grows;
+ * a finger gets the same colour while it presses.
+ */
 const TILE =
-  'overflow-hidden rounded-3xl border-4 border-[#0b0f19] bg-card shadow-card transition-transform hover:-translate-y-1 dark:border-border';
+  'group overflow-hidden rounded-3xl border-4 border-[#0b0f19] bg-card shadow-card transition-[translate,scale,border-color,box-shadow] duration-200 hover:border-primary hover:shadow-[0_24px_44px_-16px_var(--glow)] active:scale-[0.98] active:border-primary motion-safe:hover:-translate-y-2 dark:border-border dark:hover:border-primary dark:active:border-primary';
+const TILE_DRAWING =
+  'overflow-hidden [&>svg]:transition-transform [&>svg]:duration-300 motion-safe:group-hover:[&>svg]:scale-110';
+const TILE_WORDS =
+  'transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground group-active:bg-primary group-active:text-primary-foreground';
 
 /** «What do you want to do?»: three drawings. */
 export function EasyHome({ lang }: { lang: HelpLanguage }) {
@@ -137,14 +145,23 @@ export function EasyHome({ lang }: { lang: HelpLanguage }) {
                 href={easyPath(lang, topic.id)}
                 className={cn(TILE, 'flex h-full items-stretch md:flex-col')}
               >
-                <span className="grid w-2/5 shrink-0 place-items-center overflow-hidden md:w-full">
+                <span
+                  className={cn(TILE_DRAWING, 'grid w-2/5 shrink-0 place-items-center md:w-full')}
+                >
                   <Drawing lang={lang} />
                 </span>
-                <span className="grid flex-1 content-center gap-1 p-4 md:text-center">
+                <span
+                  className={cn(
+                    TILE_WORDS,
+                    'relative grid flex-1 content-center gap-1 p-4 md:text-center',
+                  )}
+                >
                   <span className="text-xl leading-tight font-bold sm:text-2xl">
                     {topic.title[lang]}
                   </span>
-                  <span className="text-muted-foreground">{topic.hint[lang]}</span>
+                  <span className="text-muted-foreground transition-colors duration-200 group-hover:text-primary-foreground group-active:text-primary-foreground">
+                    {topic.hint[lang]}
+                  </span>
                 </span>
               </Link>
             </li>
@@ -173,7 +190,7 @@ function LessonTile({
   const Drawing = DRAWINGS[lesson.drawing];
   return (
     <Link href={easyPath(lang, lesson.id)} className={cn(TILE, 'relative flex h-full flex-col')}>
-      <span className="grid overflow-hidden">
+      <span className={cn(TILE_DRAWING, 'grid')}>
         <Drawing lang={lang} />
       </span>
       <span className="absolute top-2 right-2">
@@ -181,13 +198,14 @@ function LessonTile({
       </span>
       <span
         className={cn(
+          TILE_WORDS,
           'relative grid flex-1 grid-cols-[minmax(0,1fr)] justify-items-center gap-1 bg-card p-3 text-center text-lg leading-tight font-bold hyphens-auto sm:text-xl',
           number ? 'content-start' : 'content-center',
         )}
       >
         {/* On the edge of the drawing, so it covers none of it. */}
         {number ? (
-          <span className="-mt-8 grid size-10 place-items-center rounded-full border-4 border-card bg-[#0b0f19] font-brand text-lg text-white">
+          <span className="-mt-8 grid size-10 place-items-center rounded-full border-4 border-card bg-[#0b0f19] transition-colors duration-200 group-hover:border-primary group-active:border-primary font-brand text-lg text-white">
             {number}
           </span>
         ) : null}
