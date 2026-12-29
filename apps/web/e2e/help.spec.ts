@@ -40,7 +40,7 @@ test('the till opens the manual of its role, in German and in Spanish', async ({
  */
 for (const lang of ['de', 'es']) {
   test(`the setup guide shows its pictures in ${lang}`, async ({ page }) => {
-    await page.goto(`/help/${lang}/setup`);
+    await page.goto(`/help/${lang}/setup/all`);
     await expect(page.getByTestId('guide-step')).toHaveCount(18);
 
     const pictures = page.getByTestId('guide-picture');
@@ -73,5 +73,87 @@ for (const lang of ['de', 'es']) {
     await expect(details.getByRole('listitem').first()).toBeHidden();
     await details.locator('summary').click();
     await expect(details.getByRole('listitem').first()).toBeVisible();
+  });
+}
+
+/**
+ * The guide one tap at a time (DEC-063): from the question to a lesson, going on both with the
+ * button and with the thing the hand points at, back with the browser, and the tick at the end.
+ */
+test('the easy guide goes one tap at a time', async ({ page }) => {
+  await page.goto('/help/es/setup');
+  await expect(page.getByRole('heading', { name: '¿Qué quiere hacer?' })).toBeVisible();
+  await page.getByRole('link', { name: 'Trabajar hoy' }).click();
+  await page.getByRole('link', { name: 'Tomar un pedido' }).click();
+
+  const say = page.getByTestId('easy-say');
+  await expect(say).toContainText('Toque la mesa.');
+  await page.getByTestId('easy-spot').click();
+  await expect(say).toContainText('¿Cuántas personas son?');
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(say).toContainText('Toque «Abrir».');
+  await page.goBack();
+  await expect(say).toContainText('¿Cuántas personas son?');
+
+  const done = page.getByTestId('easy-done');
+  for (let step = 2; step <= 7; step += 1) {
+    await expect(say).toContainText(`${step} de 7`);
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+  }
+  await expect(done).toContainText('¡Listo!');
+  // The next lesson starts at its first picture, and «back» returns to the end of this one.
+  await page.getByRole('link', { name: 'Sigue: Cocinar' }).click();
+  await expect(page.getByRole('heading', { name: 'Cocinar' })).toBeVisible();
+  await expect(say).toContainText('1 de 3');
+  await page.goBack();
+  await expect(done).toContainText('¡Listo!');
+  await page.getByRole('link', { name: 'Inicio' }).click();
+  await expect(page.getByTestId('easy-seen')).toHaveCount(1);
+});
+
+for (const lang of ['de', 'es']) {
+  test(`every lesson of the easy guide opens in ${lang}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    // A small phone: the long German titles must fit too.
+    await page.setViewportSize({ width: 360, height: 640 });
+    const lessons = new Set<string>();
+    for (const topic of ['day', 'problem', 'first']) {
+      await page.goto(`/help/${lang}/setup/${topic}`);
+      const links = await page
+        .getByRole('listitem')
+        .getByRole('link')
+        .evaluateAll((items) => items.map((item) => item.getAttribute('href')!));
+      links.forEach((link) => lessons.add(link));
+    }
+    expect(lessons.size).toBe(24);
+
+    const problems: string[] = [];
+    for (const lesson of lessons) {
+      await page.goto(lesson);
+      const next = page.getByRole('button', { name: lang === 'de' ? 'Weiter' : 'Siguiente' });
+      const say = page.getByTestId('easy-say');
+      const total = Number((await say.innerText()).match(/\d+ (?:de|von) (\d+)/)![1]);
+      for (let step = 1; step <= total; step += 1) {
+        await expect(say).toContainText(`${step} ${lang === 'de' ? 'von' : 'de'} ${total}`);
+        problems.push(
+          ...(await page.getByTestId('easy-player').evaluate(async (player, at) => {
+            const found: string[] = [];
+            const image = player.querySelector<HTMLImageElement>('img:not(.hidden)');
+            if (image) {
+              await image.decode().catch(() => found.push(`${at}: ${image.src} does not load`));
+            } else if (!player.querySelector('svg[viewBox="0 0 320 240"]')) {
+              found.push(`${at}: no picture`);
+            }
+            if (document.documentElement.scrollWidth > window.innerWidth) {
+              found.push(`${at}: wider than the window`);
+            }
+            return found;
+          }, `${lesson}#${step}`)),
+        );
+        await next.click();
+      }
+      await expect(page.getByTestId('easy-done')).toBeVisible();
+    }
+    expect(problems).toEqual([]);
   });
 }

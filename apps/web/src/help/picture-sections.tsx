@@ -26,16 +26,8 @@ import {
   SETUP_PICTURES,
   type ShotId,
 } from './picture-guide';
-import SHOTS_DE from './shots.de.json';
-import SHOTS_ES from './shots.es.json';
+import { SHOTS } from './shots';
 
-interface Shot {
-  width: number;
-  height: number;
-  marks: number[][];
-}
-
-const SHOTS: Record<HelpLanguage, Record<ShotId, Shot>> = { de: SHOTS_DE, es: SHOTS_ES };
 const STAGE_ICONS = [SettingsIcon, LinkIcon, StoreIcon, LifeBuoyIcon];
 
 /** The number drawn on a screenshot and, the same, inside its sentence. */

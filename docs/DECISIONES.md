@@ -780,13 +780,25 @@ Juan lo pidió (18 dic 2026). En Vercel nadie tiene la `DATABASE_URL` de Hosting
 Juan lo pidió (28 dic 2026): quienes recibieron la guía (DEC-060) la entendían, pero querían algo mucho más fácil, con dibujos y capturas de pantalla.
 
 - **Cada paso es una tira de imágenes con una frase corta.** Son los mismos 18 pasos (más el paso 0 de la consola), agrupados en cuatro partes: «Preparar», «Conectar», «Cada día» y «Si algo pasa». El texto completo de DEC-060 no se pierde: queda en «Más detalles», dentro de cada paso.
-- **Se ve en los mismos sitios:** `/help/{de,es}/setup` y la consola (`/support/guide`). Las otras ayudas (mesero, cocina, caja, propietario) siguen en texto.
+- **Se ve en los mismos sitios:** `/help/{de,es}/setup` (desde DEC-063, `/help/{de,es}/setup/all`) y la consola (`/support/guide`). Las otras ayudas (mesero, cocina, caja, propietario) siguen en texto.
 - **Las capturas salen de las pantallas reales**, en alemán y en español. `pnpm --filter @pos/web guide:shots` crea un restaurante de ejemplo en su propia base (`<db>_guide`), recorre la guía entera, desde crearlo hasta el cierre Z, y guarda cada imagen con la posición exacta de cada botón. **Cuando cambie una pantalla de la guía, se vuelve a correr.**
 - **Los números se dibujan encima en la página**, no en la imagen: el `[1]` de la frase y el de la captura son el mismo dato.
 - **Los dibujos son SVG propios** (`apps/web/src/help/drawings.tsx`), para lo que una captura no muestra: los aparatos, las personas y el camino de un pedido. Sin servicios externos ni licencias.
 - **Los QR de las capturas llevan encima «EJEMPLO»**, para que nadie intente escanear la guía. Los datos son inventados y la base se borra en cada corrida.
 - Las imágenes (`apps/web/public/help`) no entran en lo que la caja y la cocina guardan para funcionar sin internet: esta guía se lee con conexión.
 - `e2e/help.spec.ts` comprueba, en los dos idiomas, que todas las imágenes cargan y que cada número nombrado está en su captura.
+
+## DEC-063 · La guía, un toque por pantalla
+
+Juan lo pidió (28 dic 2026): el cliente seguía sin entender la guía en imágenes (DEC-062). Tenía los 18 pasos y 74 imágenes en una sola página y mezclaba montar el restaurante con usarlo cada día.
+
+- **`/help/{de,es}/setup` empieza con una pregunta:** «¿Qué quiere hacer?», con tres dibujos: trabajar hoy, tengo un problema y preparar el restaurante. El enlace que ya se compartió es el mismo.
+- **Cada recorrido es una sola tarea** (24 en total) y cada pantalla, una sola cosa: una frase corta, una imagen de cerca y «Siguiente». Todo queda oscuro menos el botón que hay que tocar, con una mano que lo señala. Tocar ese botón en la imagen también avanza, así que se practica.
+- **Cada toque tiene su imagen**, también abrir el menú o tocar «Nueva mesa», que antes solo se decían en el texto.
+- **Cada recorrido tiene su propio enlace** (`/help/de/setup/order`): a un mesero se le manda solo el suyo.
+- **«Leer en voz alta»** usa la voz del propio aparato, sin servicios externos. Un visto bueno, guardado en el aparato, marca lo ya visto.
+- **La guía de DEC-062 no se pierde:** está en `/help/{de,es}/setup/all`, enlazada desde el inicio, y en la consola. Es la que se imprime.
+- **Son las mismas capturas:** `guide:shots` toma ahora también los toques que faltaban. Las frases están en `apps/web/src/help/easy-guide.ts`; si nombran algo que la captura no tiene, la página falla y lo detecta `e2e/help.spec.ts`, que recorre todas las pantallas en los dos idiomas.
 
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 

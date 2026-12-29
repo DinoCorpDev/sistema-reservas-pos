@@ -15,11 +15,14 @@ import {
 export function HelpShell({
   lang,
   role,
+  page = role ?? '',
   wide = false,
   children,
 }: {
   lang: HelpLanguage;
   role: HelpRole | null;
+  /** Its address below the language, when it is not the role's own page. */
+  page?: string;
   /** Room for pictures side by side. */
   wide?: boolean;
   children: ReactNode;
@@ -43,7 +46,7 @@ export function HelpShell({
               {HELP_LANGUAGES.map((code) => (
                 <Link
                   key={code}
-                  href={role ? `/help/${code}/${role}` : `/help/${code}`}
+                  href={page ? `/help/${code}/${page}` : `/help/${code}`}
                   lang={code}
                   aria-current={code === lang ? 'true' : undefined}
                   className={cn(

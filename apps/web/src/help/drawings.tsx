@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { HelpLanguage } from './manuals';
 
 /**
- * The drawings of the picture guide (DEC-062), for what no screenshot can show: the devices, the
+ * The drawings of the guides (DEC-062, DEC-063), for what no screenshot can show: the devices, the
  * people and the way of an order. Plain SVG in the brand's colours, so they weigh nothing, print
  * well and look the same in the dark theme (every scene brings its own background).
  */
@@ -919,6 +919,252 @@ const SendMenu: Drawing = ({ lang }) => (
   </Scene>
 );
 
+/** A finger that taps; its tip is at 0, 0. */
+function Finger({ ...spot }: Spot) {
+  return (
+    <g transform={at(spot)}>
+      <path
+        d="M-7 8a7 7 0 0 1 14 0v24l20 5c8 2 11 8 10 15l-4 26H-4L-22 50c-4-6 4-13 10-8l5 5z"
+        fill={SKIN.light}
+        {...line}
+      />
+      <path d="M-15-6l-7-6M0-14v-9M15-6l7-6" fill="none" {...line} stroke={CORAL} />
+    </g>
+  );
+}
+
+/** A waiter with the till in the hand. */
+const TakeOrder: Drawing = () => (
+  <Scene>
+    <Person x={36} y={70} s={1.6} shirt={CORAL} skin="tan" look="bun" hair="#6b3f22" />
+    <Phone x={188} y={44} s={1.4}>
+      <TillScreen />
+    </Phone>
+    <Finger x={228} y={138} s={0.9} />
+  </Scene>
+);
+
+const Cook: Drawing = () => (
+  <Scene bg={SAND}>
+    <Person x={36} y={64} s={1.6} shirt={WHITE} skin="dark" look="chef" />
+    <path d="M182 122h92v36a22 22 0 0 1-22 22h-48a22 22 0 0 1-22-22z" fill={TEAL} {...line} />
+    <path d="M176 122h104M182 140h-16M274 140h16" {...line} strokeWidth={5} />
+    <path
+      d="M206 106q-9-11 0-21M228 100q-9-11 0-21M250 106q-9-11 0-21"
+      fill="none"
+      {...line}
+      strokeWidth={4}
+    />
+    <path d="M212 206q-10-12 2-22 2 8 8 4 0-8 8-12 0 8 8 14t0 16z" fill={CORAL} {...line} />
+  </Scene>
+);
+
+/** The plate on its way to the table. */
+const Serve: Drawing = () => (
+  <Scene>
+    <Person x={24} y={70} s={1.6} shirt={CORAL} skin="tan" look="bun" hair="#6b3f22" />
+    <Plate x={168} y={72} s={1.15} />
+    <ellipse cx="236" cy="172" rx="72" ry="20" fill={YELLOW} {...line} />
+    <path d="M236 192v40" {...line} strokeWidth={8} />
+    <Arrow d="M207 114q4 14 12 20" tip={[230, 148]} turn={52} color={CORAL} />
+  </Scene>
+);
+
+const PayCash: Drawing = () => (
+  <Scene>
+    <g transform="rotate(-8 100 90)">
+      <rect x="38" y="50" width="130" height="66" rx="7" fill={MINT} {...line} />
+      <circle cx="103" cy="83" r="18" fill={WHITE} opacity="0.6" />
+      <Label x={60} y={74} size={17}>
+        100
+      </Label>
+    </g>
+    <g transform="rotate(5 130 130)">
+      <rect x="60" y="102" width="130" height="66" rx="7" fill={YELLOW} {...line} />
+      <circle cx="125" cy="135" r="18" fill={WHITE} opacity="0.6" />
+      <Label x={80} y={126} size={17}>
+        20
+      </Label>
+    </g>
+    {(
+      [
+        [226, 92, 27, '5'],
+        [264, 138, 22, '2'],
+        [214, 158, 19, '1'],
+      ] as const
+    ).map(([cx, cy, r, value]) => (
+      <g key={value}>
+        <circle cx={cx} cy={cy} r={r} fill={GREY} {...line} />
+        <Label x={cx} y={cy + 6} size={17}>
+          {value}
+        </Label>
+      </g>
+    ))}
+  </Scene>
+);
+
+/** The card terminal, paid. */
+const CardPaid: Drawing = () => (
+  <Scene>
+    <CardTerminal x={106} y={62} s={1.65}>
+      <Badge x={31} y={23} s={0.68} kind="yes" />
+    </CardTerminal>
+  </Scene>
+);
+
+const Dish: Drawing = () => (
+  <Scene bg={SAND}>
+    <Plate x={75} y={106} s={2.5} />
+  </Scene>
+);
+
+const NoDish: Drawing = () => (
+  <Scene bg={SAND}>
+    <Plate x={62} y={106} s={2.4} />
+    <Badge x={246} y={76} s={2.2} kind="no" />
+  </Scene>
+);
+
+const NoPhone: Drawing = () => (
+  <Scene bg={SAND}>
+    <Phone x={92} y={32} s={1.55} screen={GREY}>
+      <Label x={32} y={74} size={44}>
+        ?
+      </Label>
+    </Phone>
+    <Badge x={222} y={66} s={2.2} kind="no" />
+  </Scene>
+);
+
+/** Someone from DINOLABS with a headset. */
+const AskHelp: Drawing = () => (
+  <Scene>
+    <Person x={92} y={58} s={1.8} shirt={TEAL} />
+    <path d="M114 122a48 48 0 0 1 94 0" fill="none" {...line} strokeWidth={7} />
+    <rect x="104" y="112" width="18" height="34" rx="8" fill={CORAL} {...line} />
+    <rect x="200" y="112" width="18" height="34" rx="8" fill={CORAL} {...line} />
+    <path d="M209 146q0 18-28 20" fill="none" {...line} strokeWidth={4} />
+    <circle cx="178" cy="166" r="6" fill={INK} />
+  </Scene>
+);
+
+/** The computer with its e-mail and password. */
+const SignIn: Drawing = () => (
+  <Scene>
+    <Laptop x={40} y={34} s={1.6} />
+    <rect x="84" y="62" width="152" height="24" rx="5" fill={TEAL_SOFT} {...line} strokeWidth={2} />
+    <path d="M94 74h70" stroke={GREY} strokeWidth="6" strokeLinecap="round" />
+    <rect x="84" y="96" width="152" height="24" rx="5" fill={TEAL_SOFT} {...line} strokeWidth={2} />
+    {[98, 112, 126, 140, 154].map((cx) => (
+      <circle key={cx} cx={cx} cy="108" r="4.5" fill={INK} />
+    ))}
+    <rect x="84" y="130" width="152" height="26" rx="6" fill={TEAL} {...line} strokeWidth={2} />
+    <Finger x={196} y={150} s={0.95} />
+  </Scene>
+);
+
+const TableDrawing: Drawing = () => (
+  <Scene bg={SAND}>
+    {[
+      [128, 26],
+      [128, 178],
+    ].map(([x, y]) => (
+      <rect key={y} x={x} y={y} width="64" height="34" rx="12" fill={TEAL} {...line} />
+    ))}
+    {[62, 224].map((x) => (
+      <rect key={x} x={x} y="86" width="34" height="64" rx="12" fill={TEAL} {...line} />
+    ))}
+    <rect x="88" y="52" width="144" height="134" rx="20" fill={YELLOW} {...line} />
+    <Label x={160} y={142} size={62}>
+      3
+    </Label>
+  </Scene>
+);
+
+/** Boxes of the menu: food, drinks, desserts. */
+const Groups: Drawing = () => (
+  <Scene>
+    <rect x="28" y="66" width="80" height="108" rx="12" fill={WHITE} {...line} />
+    <Plate x={40} y={114} s={0.85} />
+    <rect x="120" y="66" width="80" height="108" rx="12" fill={YELLOW} {...line} />
+    <path d="M142 92h36l-5 58h-26z" fill={WHITE} {...line} />
+    <path d="M145 116h30l-3 34h-24z" fill={TEAL} {...line} />
+    <path d="M164 92l8-18" {...line} stroke={CORAL} strokeWidth={5} />
+    <rect x="212" y="66" width="80" height="108" rx="12" fill={MINT} {...line} />
+    <path d="M236 120h32l-16 38z" fill={SKIN.tan} {...line} />
+    <circle cx="252" cy="106" r="18" fill={CORAL} {...line} />
+  </Scene>
+);
+
+const TillDevice: Drawing = () => (
+  <Scene>
+    <Phone x={104} y={20} s={1.72}>
+      <TillScreen />
+    </Phone>
+  </Scene>
+);
+
+/** The camera found the code: the link to tap. */
+const TapLink: Drawing = () => (
+  <Scene bg={SAND}>
+    <Phone x={94} y={6} s={1.85} screen={TEAL_SOFT}>
+      <Qr x={14} y={20} s={0.8} />
+      <rect x="9" y="70" width="46" height="18" rx="6" fill={YELLOW} {...line} strokeWidth={1.8} />
+      <path d="M16 79h24" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+    </Phone>
+    <Finger x={186} y={160} s={1.05} />
+  </Scene>
+);
+
+/** The restaurant with its door open. */
+const Shop: Drawing = () => (
+  <Scene>
+    <path d="M-400 206H720v900H-400z" fill={MINT} />
+    <rect x="66" y="84" width="188" height="122" fill={WHITE} {...line} />
+    <rect x="82" y="118" width="76" height="54" rx="4" fill={YELLOW} {...line} />
+    <path d="M180 206v-88h52v88z" fill={INK} />
+    <path d="M180 118l-22 12v88l22-12z" fill={CORAL} {...line} />
+    {[0, 1, 2, 3, 4].map((index) => (
+      <path
+        key={index}
+        d={`M${56 + index * 41.6} 54h41.6v36a20.8 14 0 0 1-41.6 0z`}
+        fill={index % 2 ? WHITE : TEAL}
+        {...line}
+      />
+    ))}
+  </Scene>
+);
+
+const Problem: Drawing = () => (
+  <Scene bg={SAND}>
+    <Person x={34} y={64} s={1.6} shirt={TEAL} sad />
+    <Cloud x={178} y={48} s={1.25} fill={YELLOW}>
+      <path d="M36 44l24-24" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+    </Cloud>
+    <Label x={236} y={186} size={52} fill={CORAL}>
+      ?
+    </Label>
+  </Scene>
+);
+
+const Done: Drawing = () => (
+  <Scene bg={MINT}>
+    {(
+      [
+        [52, 60, CORAL],
+        [84, 176, YELLOW],
+        [262, 52, TEAL],
+        [282, 150, CORAL],
+        [38, 128, TEAL_DARK],
+        [236, 200, YELLOW],
+      ] as const
+    ).map(([cx, cy, fill]) => (
+      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="9" fill={fill} {...line} />
+    ))}
+    <Badge x={160} y={120} s={4.4} kind="yes" />
+  </Scene>
+);
+
 export const DRAWINGS = {
   internet: Internet,
   devices: Devices,
@@ -940,6 +1186,23 @@ export const DRAWINGS = {
   'never-delete': NeverDelete,
   'good-night': GoodNight,
   'send-menu': SendMenu,
+  'take-order': TakeOrder,
+  cook: Cook,
+  serve: Serve,
+  'pay-cash': PayCash,
+  'card-terminal': CardPaid,
+  dish: Dish,
+  'no-dish': NoDish,
+  'no-phone': NoPhone,
+  'ask-help': AskHelp,
+  'sign-in': SignIn,
+  table: TableDrawing,
+  groups: Groups,
+  'till-device': TillDevice,
+  'tap-link': TapLink,
+  shop: Shop,
+  problem: Problem,
+  done: Done,
 } satisfies Record<string, Drawing>;
 
 export type DrawingId = keyof typeof DRAWINGS;

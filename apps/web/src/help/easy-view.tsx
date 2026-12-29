@@ -1,0 +1,250 @@
+import { cn } from '@pos/ui/utils';
+import { HouseIcon } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { DRAWINGS } from './drawings';
+import {
+  EASY_TOPICS,
+  EASY_WORDS,
+  type EasyLesson,
+  type EasyStep,
+  type EasyTopic,
+  type findLesson,
+} from './easy-guide';
+import { EasyPlayer, type EasyView, SeenTick } from './easy-player';
+import { HELP_LANGUAGE_NAMES, HELP_LANGUAGES, type HelpLanguage } from './manuals';
+import { SHOTS } from './shots';
+
+/** The address of the guide; `page` is a topic, a lesson or `all`, the whole guide on one page. */
+export const easyPath = (lang: HelpLanguage, page = ''): string =>
+  `/help/${lang}/setup${page ? `/${page}` : ''}`;
+
+/**
+ * What a step shows of its screenshot: a close-up of about a phone's width around the thing to
+ * tap, never beyond the edges of the picture.
+ */
+export function viewOf(lang: HelpLanguage, step: EasyStep): EasyView | null {
+  if (!step.shot) return null;
+  const shot = SHOTS[lang][step.shot];
+  const mark =
+    typeof step.tap === 'number'
+      ? shot.marks[step.tap - 1]
+      : step.tap
+        ? shot.spots?.[step.tap]
+        : undefined;
+  if (step.tap !== undefined && !mark) {
+    throw new Error(`${step.shot} (${lang}) has nothing to tap called ${step.tap}`);
+  }
+  const [x = 0, y = 0, w = 100, h = 0] = mark ?? [];
+  const spot = {
+    x: (x / 100) * shot.width,
+    y: (y / 100) * shot.height,
+    width: (w / 100) * shot.width,
+    height: (h / 100) * shot.height,
+  };
+  const width = Math.min(shot.width, mark ? Math.max(420, spot.width * 1.15) : shot.width);
+  const height = Math.min(shot.height, Math.max(width * (mark ? 0.95 : 1.25), spot.height * 1.3));
+  const around = (middle: number, size: number, limit: number) =>
+    Math.min(limit - size, Math.max(0, middle - size / 2));
+  const region = {
+    x: around(spot.x + spot.width / 2, width, shot.width),
+    y: around(spot.y + spot.height / 2, height, shot.height),
+    width,
+    height,
+  };
+  return {
+    src: `/help/${lang}/${step.shot}.webp`,
+    width: shot.width,
+    height: shot.height,
+    region,
+    spot: mark
+      ? {
+          x: ((spot.x - region.x) / width) * 100,
+          y: ((spot.y - region.y) / height) * 100,
+          width: (spot.width / width) * 100,
+          height: (spot.height / height) * 100,
+        }
+      : null,
+  };
+}
+
+function Shell({
+  lang,
+  page = '',
+  children,
+}: {
+  lang: HelpLanguage;
+  page?: string;
+  children: ReactNode;
+}) {
+  return (
+    <main
+      lang={lang}
+      className="mx-auto grid min-h-dvh max-w-5xl content-start gap-6 px-4 pt-3 pb-8"
+      data-testid="easy-guide"
+    >
+      <header className="flex items-center justify-between gap-3">
+        {page ? (
+          <Link
+            href={easyPath(lang)}
+            className="flex min-h-11 items-center gap-2 rounded-lg border bg-card px-4 font-medium hover:bg-accent"
+          >
+            <HouseIcon className="size-5" aria-hidden /> {EASY_WORDS[lang].home}
+          </Link>
+        ) : (
+          <span />
+        )}
+        <nav className="flex gap-1">
+          {HELP_LANGUAGES.map((code) => (
+            <Link
+              key={code}
+              href={easyPath(code, page)}
+              lang={code}
+              aria-current={code === lang ? 'true' : undefined}
+              className={cn(
+                'flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-accent',
+                code === lang && 'bg-accent',
+              )}
+            >
+              {HELP_LANGUAGE_NAMES[code]}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      {children}
+    </main>
+  );
+}
+
+const TILE =
+  'overflow-hidden rounded-3xl border-4 border-[#0b0f19] bg-card shadow-card transition-transform hover:-translate-y-1 dark:border-border';
+
+/** «What do you want to do?»: three drawings. */
+export function EasyHome({ lang }: { lang: HelpLanguage }) {
+  const words = EASY_WORDS[lang];
+  return (
+    <Shell lang={lang}>
+      <div className="grid gap-1 text-center">
+        <h1 className="text-3xl font-bold sm:text-4xl">{words.question}</h1>
+        <p className="text-xl text-muted-foreground">{words.choose}</p>
+      </div>
+      <ul className="grid gap-4 md:grid-cols-3">
+        {EASY_TOPICS.map((topic) => {
+          const Drawing = DRAWINGS[topic.drawing];
+          return (
+            <li key={topic.id}>
+              <Link
+                href={easyPath(lang, topic.id)}
+                className={cn(TILE, 'flex h-full items-stretch md:flex-col')}
+              >
+                <span className="grid w-2/5 shrink-0 place-items-center overflow-hidden md:w-full">
+                  <Drawing lang={lang} />
+                </span>
+                <span className="grid flex-1 content-center gap-1 p-4 md:text-center">
+                  <span className="text-xl leading-tight font-bold sm:text-2xl">
+                    {topic.title[lang]}
+                  </span>
+                  <span className="text-muted-foreground">{topic.hint[lang]}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <Link
+        href={easyPath(lang, 'all')}
+        className="mx-auto flex min-h-11 items-center px-3 text-muted-foreground underline underline-offset-4"
+      >
+        {words.everything}
+      </Link>
+    </Shell>
+  );
+}
+
+function LessonTile({
+  lang,
+  lesson,
+  number,
+}: {
+  lang: HelpLanguage;
+  lesson: EasyLesson;
+  number: number | null;
+}) {
+  const Drawing = DRAWINGS[lesson.drawing];
+  return (
+    <Link href={easyPath(lang, lesson.id)} className={cn(TILE, 'relative flex h-full flex-col')}>
+      <span className="grid overflow-hidden">
+        <Drawing lang={lang} />
+      </span>
+      <span className="absolute top-2 right-2">
+        <SeenTick id={lesson.id} label={EASY_WORDS[lang].seen} />
+      </span>
+      <span
+        className={cn(
+          'relative grid flex-1 grid-cols-[minmax(0,1fr)] justify-items-center gap-1 bg-card p-3 text-center text-lg leading-tight font-bold hyphens-auto sm:text-xl',
+          number ? 'content-start' : 'content-center',
+        )}
+      >
+        {/* On the edge of the drawing, so it covers none of it. */}
+        {number ? (
+          <span className="-mt-8 grid size-10 place-items-center rounded-full border-4 border-card bg-[#0b0f19] font-brand text-lg text-white">
+            {number}
+          </span>
+        ) : null}
+        {lesson.title[lang]}
+      </span>
+    </Link>
+  );
+}
+
+/** The lessons of a topic, each with its drawing. */
+export function EasyTopicPage({ lang, topic }: { lang: HelpLanguage; topic: EasyTopic }) {
+  const words = EASY_WORDS[lang];
+  return (
+    <Shell lang={lang} page={topic.id}>
+      <div className="grid gap-1 text-center">
+        <h1 className="text-3xl font-bold sm:text-4xl">{topic.title[lang]}</h1>
+        <p className="text-xl text-muted-foreground">
+          {topic.inOrder ? words.inOrder : words.choose}
+        </p>
+      </div>
+      <ol className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {topic.lessons.map((lesson, index) => (
+          <li key={lesson.id}>
+            <LessonTile lang={lang} lesson={lesson} number={topic.inOrder ? index + 1 : null} />
+          </li>
+        ))}
+      </ol>
+    </Shell>
+  );
+}
+
+export function EasyLessonPage({
+  lang,
+  found: { topic, lesson, next },
+}: {
+  lang: HelpLanguage;
+  found: NonNullable<ReturnType<typeof findLesson>>;
+}) {
+  const Done = DRAWINGS.done;
+  return (
+    <EasyPlayer
+      key={lesson.id}
+      lang={lang}
+      id={lesson.id}
+      title={lesson.title[lang]}
+      steps={lesson.steps.map((step) => {
+        const Drawing = step.drawing ? DRAWINGS[step.drawing] : null;
+        return {
+          say: step.say[lang],
+          view: viewOf(lang, step),
+          drawing: Drawing ? <Drawing lang={lang} /> : null,
+        };
+      })}
+      done={lesson.done[lang]}
+      doneDrawing={<Done lang={lang} />}
+      home={easyPath(lang, topic.id)}
+      next={next ? { href: easyPath(lang, next.id), title: next.title[lang] } : null}
+    />
+  );
+}

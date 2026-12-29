@@ -1,5 +1,5 @@
 import { DEMO_SUPPORT_STAFF } from '@pos/db/testing';
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 import {
   fillRestaurant,
   GUIDE_OWNER_PASSWORD,
@@ -141,8 +141,28 @@ for (const lang of ['es', 'de'] as const) {
       tall: 500,
     });
 
+    // Where everything is: the menu on the left, one picture for each place the guide opens.
+    const sidebar = office.locator('aside');
+    const menu = async (id: string, german: string) => {
+      const link = sidebar.getByRole('link', { name: w(german, 'nav.'), exact: true });
+      await link.scrollIntoViewIfNeeded();
+      await book.take(office, `menu-${id}`, [link], { around: sidebar, margin: 0 });
+    };
+    await menu('location', 'Standort');
+    await menu('floor', 'Bereiche & Tische');
+    await menu('devices', 'Geräte & Stationen');
+    await menu('users', 'Mitarbeitende');
+    await menu('categories', 'Kategorien');
+    await menu('catalog', 'Speisekarte');
+    await menu('plan', 'Mein Plan');
+    await menu('support', 'Support-Zugang');
+    /** The button at the top of a page that starts something new. */
+    const pageButton = async (id: string, mark: Locator, tall = 420) =>
+      book.take(office, id, [mark], { around: office.getByRole('main'), margin: 0, tall });
+
     // ── 3. The location ───────────────────────────────────────────────────
     await office.goto('/backoffice/location');
+    await menu('home', 'Übersicht');
     const form = office.locator('form').first();
     await form.locator('#loc-vatUid').fill('CHE-109.322.551');
     const saveLocation = form.getByRole('button', { name: w('Speichern', 'common.') });
@@ -150,7 +170,10 @@ for (const lang of ['es', 'de'] as const) {
       around: form,
       tall: 560,
     });
-    await saveLocation.scrollIntoViewIfNeeded();
+    await book.take(office, 'location-save', [saveLocation], {
+      around: saveLocation.locator('xpath=..'),
+      margin: [140, 16],
+    });
     await saveLocation.click();
     await expect(
       office.getByText(w('Gespeichert', 'common.'), { exact: true }).first(),
@@ -166,11 +189,13 @@ for (const lang of ['es', 'de'] as const) {
 
     // ── 4. Areas and tables ───────────────────────────────────────────────
     await office.goto('/backoffice/floor');
+    await pageButton('new-area', button(office, w('Neuer Bereich')));
     await button(office, w('Neuer Bereich')).click();
     const areaName = officeDialog.getByLabel(w('Name', 'common.'), { exact: true });
     await areaName.fill(it.rooms[0]);
     await book.take(office, 'area', [areaName, save], { around: officeDialog });
     await saved();
+    await pageButton('new-table', button(office, w('Neuer Tisch')), 580);
     await button(office, w('Neuer Tisch')).click();
     const tableName = officeDialog.locator('#table-label');
     await tableName.fill('1');
@@ -180,7 +205,13 @@ for (const lang of ['es', 'de'] as const) {
     await saved();
 
     // ── 5. The kitchen station ────────────────────────────────────────────
+    await office.goto('/backoffice/devices');
+    await pageButton(
+      'stations-tab',
+      office.getByRole('tab', { name: w('Küchenstationen', 'devices.') }),
+    );
     await office.goto('/backoffice/devices?tab=stations');
+    await pageButton('new-station', button(office, w('Neue Station')));
     await button(office, w('Neue Station')).click();
     await officeDialog.locator('#station-name').fill(it.kitchen);
     await book.take(office, 'station', [officeDialog.locator('#station-name'), save], {
@@ -190,6 +221,7 @@ for (const lang of ['es', 'de'] as const) {
 
     // ── 6. The menu ───────────────────────────────────────────────────────
     await office.goto('/backoffice/catalog/categories');
+    await pageButton('new-category', button(office, w('Neue Kategorie')));
     await button(office, w('Neue Kategorie')).click();
     await officeDialog.locator('#category-name').fill(it.menu[0]!.category);
     await book.take(office, 'category', [officeDialog.locator('#category-name'), save], {
@@ -197,7 +229,8 @@ for (const lang of ['es', 'de'] as const) {
     });
     await saved();
     await office.goto('/backoffice/catalog');
-    await button(office, w('Neues Gericht')).click();
+    await pageButton('new-dish', button(office, w('Neues Gericht')).first());
+    await button(office, w('Neues Gericht')).first().click();
     const dish = it.menu[0]!.dishes[0]!;
     await officeDialog.locator('#new-product-name').fill(dish.name);
     await officeDialog.locator('#new-product-price').fill((dish.price / 100).toFixed(2));
@@ -211,7 +244,13 @@ for (const lang of ['es', 'de'] as const) {
         officeDialog.locator('#new-product-price'),
         create,
       ],
-      { around: officeDialog },
+      {
+        around: officeDialog,
+        also: {
+          group: officeDialog.getByRole('combobox').nth(0),
+          tax: officeDialog.getByRole('combobox').nth(1),
+        },
+      },
     );
     await create.click();
     await expect(office).toHaveURL(/\/catalog\/products\/[0-9a-f-]{36}/);
@@ -235,6 +274,13 @@ for (const lang of ['es', 'de'] as const) {
       office.getByText(w('Gespeichert', 'common.'), { exact: true }).first(),
     ).toBeVisible();
     const allergensTab = tab(w('Allergene & Herkunft'));
+    await allergensTab.evaluate((element) =>
+      element.scrollIntoView({ inline: 'center', block: 'nearest' }),
+    );
+    await book.take(office, 'allergens-tab', [allergensTab], {
+      around: [office.getByRole('tablist').first(), panel],
+      margin: 12,
+    });
     await allergensTab.click();
     const reviewed = panel.getByRole('checkbox', { name: w('Allergene geprüft und vollständig') });
     await reviewed.check();
@@ -243,13 +289,16 @@ for (const lang of ['es', 'de'] as const) {
       around: reviewed.locator('xpath=..'),
       margin: [150, 16],
     });
-    await panel
-      .getByRole('button', { name: w('Speichern', 'common.') })
-      .first()
-      .click();
+    const saveAllergens = panel.getByRole('button', { name: w('Speichern', 'common.') }).first();
+    await book.take(office, 'allergens-save', [saveAllergens], {
+      around: saveAllergens.locator('xpath=..'),
+      margin: [140, 16],
+    });
+    await saveAllergens.click();
 
     // ── 7. The staff ──────────────────────────────────────────────────────
     await office.goto('/backoffice/users');
+    await pageButton('new-person', button(office, w('Neue Person')));
     await button(office, w('Neue Person')).click();
     await officeDialog.locator('#user-name').fill(it.staff.waiter);
     await officeDialog.locator('#user-pin').fill(GUIDE_PINS.waiter);
@@ -276,19 +325,21 @@ for (const lang of ['es', 'de'] as const) {
 
     // ── 8. The devices ────────────────────────────────────────────────────
     await office.goto('/backoffice/devices?tab=terminals');
+    await pageButton('new-device', button(office, w('Neues Gerät')));
+    const devicePrefix = officeDialog.locator('#terminal-prefix');
     const device = async (name: string, prefix: string, type?: string, station?: string) => {
       await button(office, w('Neues Gerät')).click();
       await officeDialog.locator('#terminal-name').fill(name);
       if (type) await choose('#terminal-type', type);
       if (station) await choose('#terminal-station', station);
-      await officeDialog.locator('#terminal-prefix').fill(prefix);
+      await devicePrefix.fill(prefix);
     };
     await device(it.till, 'K1');
     await book.take(
       office,
       'device-till',
       [officeDialog.locator('#terminal-name'), officeDialog.locator('#terminal-type'), save],
-      { around: officeDialog },
+      { around: officeDialog, also: { prefix: devicePrefix } },
     );
     await saved();
     await device(it.kitchen, 'KD1', w('Küchenbildschirm (KDS)', 'terminals.'), it.kitchen);
@@ -296,7 +347,10 @@ for (const lang of ['es', 'de'] as const) {
       office,
       'device-kitchen',
       [officeDialog.locator('#terminal-type'), officeDialog.locator('#terminal-station'), save],
-      { around: officeDialog },
+      {
+        around: officeDialog,
+        also: { name: officeDialog.locator('#terminal-name'), prefix: devicePrefix },
+      },
     );
     await saved();
 
@@ -418,8 +472,9 @@ for (const lang of ['es', 'de'] as const) {
     const till = await newPage(browser, lang, PHONE);
     await pairWith(till, 'pos', await pairingCodeFor(lang, 'K1'));
     const keypad = till.getByRole('group', { name: w('Zifferntastatur') }).last();
-    await keypad.getByRole('button', { name: '2', exact: true }).click();
-    await keypad.getByRole('button', { name: '4', exact: true }).click();
+    for (const digit of ['2', '4', '6', '8']) {
+      await keypad.getByRole('button', { name: digit, exact: true }).click();
+    }
     await book.take(till, 'pin', [keypad, button(till, w('Entsperren'))]);
     await button(till, w('Löschen', 'pos.')).click();
     await unlock(till, GUIDE_PINS.manager);
@@ -429,6 +484,7 @@ for (const lang of ['es', 'de'] as const) {
     await book.take(till, 'clock-in', [clockIn]);
     await clockIn.click();
     await expect(clockIn).toBeHidden();
+    await book.take(till, 'nav-cash', [till.getByTestId('nav-cash')]);
     await till.getByTestId('nav-cash').click();
     await till.getByTestId('count-10000').fill('1');
     await till.getByTestId('count-2000').fill('5');
@@ -477,7 +533,9 @@ for (const lang of ['es', 'de'] as const) {
     const sheet = till.getByRole('dialog');
     const open = sheet.getByRole('button', { name: w('Öffnen', 'posOrder.'), exact: true });
     await expect(open).toBeVisible();
-    await book.take(till, 'guests', [open]);
+    await book.take(till, 'guests', [open], {
+      also: { more: button(till, w('Plus', 'posOrder.common.')) },
+    });
     await open.click();
     const product = (index: number, item: number) =>
       till.getByTestId('product').filter({ hasText: it.menu[index]!.dishes[item]!.name }).first();
@@ -509,7 +567,15 @@ for (const lang of ['es', 'de'] as const) {
 
     const served = button(till, w('Serviert', 'posOrder.actions.'));
     await expect(served).toBeEnabled({ timeout: 60_000 });
-    await nav.getByRole('button', { name: w('Tische', 'pos.') }).isVisible();
+    // The way back into the order: the table shows that it is occupied.
+    const backToTables = w('Zurück zu: {place}').split('{')[0]!.trim();
+    await till.getByRole('button', { name: new RegExp(`^${backToTables}`) }).click();
+    await expect(table).toBeVisible();
+    await till.waitForTimeout(1500);
+    await book.take(till, 'floor-busy', [table]);
+    await table.click();
+    await expect(served).toBeEnabled();
+    await till.getByRole('tab').nth(1).click();
     await book.take(till, 'served', [served]);
     await served.click();
     const pay = button(till, w('Bezahlen', 'posOrder.'));
@@ -527,7 +593,16 @@ for (const lang of ['es', 'de'] as const) {
       element.style.scrollMarginTop = '72px';
       element.scrollIntoView({ block: 'start' });
     });
-    await book.take(till, 'payment', [cash, card, confirm]);
+    await book.take(till, 'payment', [cash, card, confirm], {
+      also: { note: button(till, 'CHF 100.00') },
+    });
+    // A guest who pays with a note of 100: the change to give back.
+    await button(till, 'CHF 100.00').click();
+    await cash.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+    await book.take(till, 'payment-note', [
+      till.getByText(w('Rückgeld', 'posPayment.'), { exact: true }).locator('xpath=..'),
+      confirm,
+    ]);
     await confirm.click();
     await expect(till.getByTestId('receipt-text')).toBeVisible();
     const done = button(till, w('Fertig', 'posPayment.'));
@@ -548,6 +623,13 @@ for (const lang of ['es', 'de'] as const) {
     await expect(pay).toBeEnabled();
     await pay.click();
     await card.click();
+    await card.evaluate((element) => {
+      element.style.scrollMarginTop = '72px';
+      element.scrollIntoView({ block: 'start' });
+    });
+    await book.take(till, 'payment-card', [card, confirm], {
+      also: { amount: till.getByLabel(w('Bestätigter Betrag'), { exact: true }) },
+    });
     await confirm.click();
     await expect(till.getByTestId('receipt-text')).toBeVisible();
     await done.click();
@@ -592,7 +674,9 @@ for (const lang of ['es', 'de'] as const) {
     await sheet.getByTestId('count-5').fill(String((cents % 10_000) / 5));
     const confirmShift = sheet.getByTestId('close-shift-confirm');
     await confirmShift.scrollIntoViewIfNeeded();
-    await book.take(till, 'close-count', [confirmShift]);
+    await book.take(till, 'close-count', [confirmShift], {
+      also: { notes: sheet.getByTestId('count-10000') },
+    });
     await confirmShift.click();
     await till.getByTestId('close-shift-done').click();
     await expect(till.getByTestId('sync-pending')).toHaveAttribute('data-pending', '0', {
@@ -639,12 +723,25 @@ for (const lang of ['es', 'de'] as const) {
       margin: 0,
       tall: 560,
     });
+    await soldOut.click();
+    const untilTomorrow = office.getByRole('menuitem').first();
+    await expect(untilTomorrow).toBeVisible();
+    await book.take(office, 'sold-out-until', [untilTomorrow]);
+    await office.keyboard.press('Escape');
     await office.goto('/backoffice/devices?tab=terminals');
     await office.setViewportSize(WIDE);
     const deactivate = row.getByRole('button', { name: w('Gerät deaktivieren') });
     await book.take(office, 'deactivate', [deactivate], {
       around: row.locator('xpath=ancestor::table'),
     });
+    await deactivate.click();
+    await book.take(
+      office,
+      'deactivate-confirm',
+      [officeDialog.getByRole('button', { name: w('Deaktivieren', 'common.') })],
+      { around: officeDialog },
+    );
+    await office.keyboard.press('Escape');
     await office.setViewportSize(DESK);
     await office.goto('/backoffice/settings/support');
     const grant = button(office, w('Zugang gewähren', 'supportAccess.'));
@@ -653,6 +750,19 @@ for (const lang of ['es', 'de'] as const) {
       margin: 0,
       tall: 620,
     });
+    await grant.click();
+    const reason = officeDialog.locator('textarea, input[type=text]').first();
+    await reason.fill(lang === 'es' ? 'Ayuda' : 'Hilfe');
+    await book.take(
+      office,
+      'support-grant',
+      [
+        officeDialog.getByRole('combobox').first(),
+        officeDialog.getByRole('button', { name: w('Zugang gewähren', 'supportAccess.') }),
+      ],
+      { around: officeDialog, also: { reason } },
+    );
+    await book.save();
     expect(book.problems).toEqual([]);
   });
 }

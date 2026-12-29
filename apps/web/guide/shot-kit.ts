@@ -14,8 +14,21 @@ const WEB = resolve(import.meta.dirname, '..');
 const sharp = createRequire(createRequire(import.meta.url).resolve('next/package.json'))(
   'sharp',
 ) as (input: Buffer) => {
-  webp(options: { quality: number }): { toFile(path: string): Promise<unknown> };
+  webp(options: { quality: number }): { toBuffer(): Promise<Buffer> };
 };
+
+/** On Windows an antivirus or an editor may hold a file for a moment: it is tried again. */
+async function write(path: string, content: Buffer | string): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      writeFileSync(path, content);
+      return;
+    } catch (error) {
+      if (attempt === 10) throw error;
+      await new Promise((done) => setTimeout(done, 300));
+    }
+  }
+}
 
 type Tree = { [key: string]: string | Tree };
 
@@ -66,8 +79,12 @@ export interface Shot {
   width: number;
   height: number;
   /** What to tap, in the order of the numbers: x, y, width and height in percent of the picture. */
-  marks: [number, number, number, number][];
+  marks: Spot[];
+  /** More places on the same picture, by name: the one-tap-at-a-time guide points at them (DEC-063). */
+  spots?: Record<string, Spot>;
 }
+
+type Spot = [x: number, y: number, width: number, height: number];
 
 interface Area {
   x: number;
@@ -102,10 +119,12 @@ export class ShotBook {
       around,
       margin = 16,
       tall,
+      also = {},
     }: {
       around?: Locator | Locator[];
       margin?: number | [vertical: number, horizontal: number];
       tall?: number;
+      also?: Record<string, Locator>;
     } = {},
   ): Promise<void> {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -143,42 +162,51 @@ export class ShotBook {
         height: Math.min(tall ?? Infinity, Math.min(view.height, bottom + vertical) - y),
       };
     }
-    const areas: Shot['marks'] = [];
-    for (const [index, mark] of marks.entries()) {
+    const spotOf = async (mark: Locator, name: string | number): Promise<Spot | null> => {
       const box = await mark
         .first()
         .boundingBox({ timeout: 3_000 })
         .catch(() => null);
       if (!box) {
-        this.problems.push(`${id}: mark ${index + 1} is not on the screen`);
-        continue;
+        this.problems.push(`${id}: mark ${name} is not on the screen`);
+        return null;
       }
-      areas.push([
+      const spot: Spot = [
         round(((box.x - clip.x) / clip.width) * 100),
         round(((box.y - clip.y) / clip.height) * 100),
         round((box.width / clip.width) * 100),
         round((box.height / clip.height) * 100),
-      ]);
-      const [x, y, w, h] = areas.at(-1)!;
+      ];
+      const [x, y, w, h] = spot;
       if (x < -1 || y < -1 || x + w > 101 || y + h > 101) {
-        this.problems.push(`${id}: mark ${index + 1} falls outside the picture (${areas.at(-1)})`);
+        this.problems.push(`${id}: mark ${name} falls outside the picture (${spot})`);
       }
+      return spot;
+    };
+    const areas: Spot[] = [];
+    for (const [index, mark] of marks.entries()) {
+      const spot = await spotOf(mark, index + 1);
+      if (spot) areas.push(spot);
+    }
+    const spots: Record<string, Spot> = {};
+    for (const [name, mark] of Object.entries(also)) {
+      const spot = await spotOf(mark, name);
+      if (spot) spots[name] = spot;
     }
     const png = await page.screenshot({ clip });
     await quiet.evaluate((element) => (element as HTMLElement).remove());
-    await sharp(png)
-      .webp({ quality: 82 })
-      .toFile(join(this.dir, `${id}.webp`));
+    await write(join(this.dir, `${id}.webp`), await sharp(png).webp({ quality: 82 }).toBuffer());
     this.shots[id] = {
       width: Math.round(clip.width),
       height: Math.round(clip.height),
       marks: areas,
+      ...(Object.keys(spots).length > 0 ? { spots } : {}),
     };
-    this.save();
   }
 
-  private save(): void {
-    writeFileSync(
+  /** Once, at the end: a run that stops halfway leaves the list as it was. */
+  async save(): Promise<void> {
+    await write(
       join(WEB, 'src', 'help', `shots.${this.lang}.json`),
       `${JSON.stringify(this.shots, null, 2)}\n`,
     );
