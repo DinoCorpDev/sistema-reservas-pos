@@ -1135,6 +1135,50 @@ const Shop: Drawing = () => (
   </Scene>
 );
 
+/** The computer with its menu on the left and the place on it. */
+const Where: Drawing = () => (
+  <Scene bg={MINT}>
+    <Laptop x={40} y={34} s={1.6} />
+    <rect x="70" y="48" width="58" height="114" fill={INK} />
+    {[62, 82, 122, 142].map((y) => (
+      <path key={y} d={`M80 ${y}h38`} stroke={GREY} strokeWidth="7" strokeLinecap="round" />
+    ))}
+    <rect x="70" y="92" width="58" height="20" fill={CORAL} />
+    <path d="M80 102h38" stroke={WHITE} strokeWidth="7" strokeLinecap="round" />
+    <path
+      d="M190 146c-24-30-32-42-32-56a32 32 0 0 1 64 0c0 14-8 26-32 56z"
+      fill={YELLOW}
+      {...line}
+    />
+    <circle cx="190" cy="90" r="12" fill={WHITE} {...line} />
+  </Scene>
+);
+
+/** Paint and a logo: the restaurant's own look. */
+const Brand: Drawing = () => (
+  <Scene bg={SAND}>
+    <path
+      d="M112 44c-50 0-84 34-84 76s34 74 76 74c16 0 20-10 16-22s2-24 18-24h26c22 0 34-14 34-34 0-42-38-70-86-70z"
+      fill={WHITE}
+      {...line}
+    />
+    {(
+      [
+        [70, 104, CORAL],
+        [98, 76, YELLOW],
+        [138, 76, TEAL],
+        [168, 104, GREEN],
+      ] as const
+    ).map(([cx, cy, fill]) => (
+      <circle key={fill} cx={cx} cy={cy} r="13" fill={fill} {...line} />
+    ))}
+    <rect x="196" y="128" width="96" height="76" rx="14" fill={TEAL} {...line} />
+    <Label x={244} y={178} size={32} fill={WHITE}>
+      Logo
+    </Label>
+  </Scene>
+);
+
 const Problem: Drawing = () => (
   <Scene bg={SAND}>
     <Person x={34} y={64} s={1.6} shirt={TEAL} sad />
@@ -1201,6 +1245,8 @@ export const DRAWINGS = {
   'till-device': TillDevice,
   'tap-link': TapLink,
   shop: Shop,
+  where: Where,
+  brand: Brand,
   problem: Problem,
   done: Done,
 } satisfies Record<string, Drawing>;

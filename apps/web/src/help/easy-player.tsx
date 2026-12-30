@@ -6,14 +6,19 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CheckIcon,
+  ExternalLinkIcon,
   HouseIcon,
+  LockIcon,
+  PointerIcon,
   RotateCcwIcon,
+  RouteIcon,
+  SkipForwardIcon,
   Volume2Icon,
   VolumeXIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { EASY_WORDS } from './easy-guide';
+import { EASY_WORDS } from './easy-words';
 import type { HelpLanguage } from './manuals';
 
 /** The part of a screenshot that a step shows, in CSS pixels, and what to tap in it. */
@@ -24,12 +29,18 @@ export interface EasyView {
   region: { x: number; y: number; width: number; height: number };
   /** In percent of the region. */
   spot: { x: number; y: number; width: number; height: number } | null;
+  /** The path of the page, when the picture is the whole screen of a computer. */
+  address: string | null;
 }
 
 export interface PlayerStep {
   say: string;
   view: EasyView | null;
   drawing: ReactNode;
+  /** Still on the way to the place where the task is done (DEC-064). */
+  way: boolean;
+  /** The page to open from here. */
+  open: string | null;
 }
 
 const SEEN_KEY = 'zitas-guide-seen';
@@ -140,24 +151,52 @@ function Hand({ className, style }: { className?: string; style?: React.CSSPrope
   );
 }
 
-/** The height left for the picture between the sentence and the buttons. */
-const ROOM = 'max(12rem, 100dvh - 20rem)';
+/** The height left for the picture between the sentence and the buttons, and what else is there. */
+const room = (taken = 0) => `max(12rem, 100dvh - ${20 + taken}rem)`;
+/** The row of small buttons under a picture, and the bar of the browser over it. */
+const EXTRAS = 4.25;
+const BAR = 2.25;
 
-/** One screenshot, close up: everything is dark except what to tap, and tapping it goes on. */
-function Closeup({ view, onTap }: { view: EasyView; onTap: () => void }) {
-  const { region, spot } = view;
+/** The bar of the browser with the real address, so the reader knows this is the whole screen. */
+function AddressBar({ path }: { path: string }) {
+  const host = useSyncExternalStore(
+    () => () => {},
+    () => window.location.host,
+    () => '',
+  );
+  return (
+    <div className="flex h-9 items-center gap-1.5 bg-[#0b0f19] px-3" aria-hidden>
+      {['#ff6b5b', '#ffcb57', '#2fa36b'].map((color) => (
+        <span key={color} className="size-2.5 rounded-full" style={{ background: color }} />
+      ))}
+      <span className="ml-2 flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-white px-3 py-0.5 text-xs text-[#0b0f19]">
+        <LockIcon className="size-3 shrink-0" />
+        <span className="truncate" data-testid="easy-address">
+          {host}
+          <b>{path}</b>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * One screenshot, close up or the whole screen: everything is dark except what to tap, and tapping
+ * it goes on.
+ */
+function Closeup({ view, extras, onTap }: { view: EasyView; extras: boolean; onTap: () => void }) {
+  const { region, spot, address } = view;
   const share = region.width / region.height;
   // Under the button when there is room for the hand, above it when it is at the bottom, and
   // none on something that fills the picture: the ring is enough there.
-  const below = !!spot && spot.y + spot.height < 78;
+  const below = !!spot && spot.y + spot.height < (address ? 70 : 78);
   const above = !!spot && !below && spot.y > 22;
-  return (
+  // The frame never leaves the picture: the menu, for one, touches three of its edges.
+  const inset = (percent: number) => `max(2px, calc(${percent}% - 6px))`;
+  const picture = (
     <div
-      className="relative mx-auto overflow-hidden rounded-3xl border-4 border-[#0b0f19] bg-white shadow-raised"
-      style={{
-        aspectRatio: `${region.width} / ${region.height}`,
-        width: `min(100%, 32rem, calc(${ROOM} * ${share.toFixed(3)}))`,
-      }}
+      className="relative overflow-hidden bg-white"
+      style={{ aspectRatio: `${region.width} / ${region.height}` }}
     >
       {/* Already the right size and format, and served as is: nothing for next/image to do. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
@@ -181,15 +220,20 @@ function Closeup({ view, onTap }: { view: EasyView; onTap: () => void }) {
             onClick={onTap}
             className="absolute cursor-pointer rounded-xl border-4 border-[#ff6b5b] shadow-[0_0_0_200vmax_rgb(11_15_25/0.55)]"
             style={{
-              left: `calc(${spot.x}% - 6px)`,
-              top: `calc(${spot.y}% - 6px)`,
-              width: `calc(${spot.width}% + 12px)`,
-              height: `calc(${spot.height}% + 12px)`,
+              left: inset(spot.x),
+              top: inset(spot.y),
+              right: inset(100 - spot.x - spot.width),
+              bottom: inset(100 - spot.y - spot.height),
             }}
           />
           {below || above ? (
             <Hand
-              className={cn('-ml-6 motion-safe:animate-bounce', above && '-mt-18')}
+              className={cn(
+                'motion-safe:animate-bounce',
+                // Smaller on the picture of a whole screen, where everything is.
+                address ? '-ml-4 w-10' : '-ml-6',
+                above && (address ? '-mt-13' : '-mt-18'),
+              )}
               style={{
                 left: `${spot.x + spot.width / 2}%`,
                 top: below ? `calc(${spot.y + spot.height}% + 10px)` : `calc(${spot.y}% - 10px)`,
@@ -200,6 +244,34 @@ function Closeup({ view, onTap }: { view: EasyView; onTap: () => void }) {
         </>
       ) : null}
     </div>
+  );
+  return (
+    <div
+      className="mx-auto overflow-hidden rounded-3xl border-4 border-[#0b0f19] shadow-raised"
+      style={{
+        // The whole screen of a computer needs all the width there is.
+        width: `min(100%, ${address ? 46 : 32}rem, calc(${room((extras ? EXTRAS : 0) + (address ? BAR : 0))} * ${share.toFixed(3)}))`,
+      }}
+    >
+      {address ? <AddressBar path={address} /> : null}
+      {picture}
+    </div>
+  );
+}
+
+/** Which half of a lesson the reader is in: getting there, or the task itself (DEC-064). */
+function Part({ way, words }: { way: boolean; words: (typeof EASY_WORDS)[HelpLanguage] }) {
+  const Icon = way ? RouteIcon : PointerIcon;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-sm font-bold',
+        way ? 'bg-[#ffcb57] text-[#0b0f19]' : 'bg-primary text-primary-foreground',
+      )}
+      data-testid="easy-part"
+    >
+      <Icon className="size-4" aria-hidden /> {way ? words.way : words.task}
+    </span>
   );
 }
 
@@ -233,6 +305,9 @@ export function EasyPlayer({
   const finished = at > total;
   const step = finished ? null : steps[at - 1]!;
   const upcoming = steps[at]?.view;
+  // Whoever is already there goes straight to the task, if the lesson has one.
+  const task = step?.way ? steps.findIndex((other, index) => index >= at && !other.way) + 1 : 0;
+  const extras = !!step?.open || task > at + 1;
   const say = step?.say ?? `${words.done} ${done}`;
   const voice = useVoice(lang, say);
 
@@ -253,9 +328,14 @@ export function EasyPlayer({
               <HouseIcon />
             </Link>
           </Button>
-          <h1 className="min-w-0 flex-1 text-center text-lg leading-tight font-semibold text-balance">
-            {title}
-          </h1>
+          <div className="grid min-w-0 flex-1 justify-items-center gap-1">
+            <h1 className="text-center text-lg leading-tight font-semibold text-balance">
+              {title}
+            </h1>
+            {step && steps.some((other) => other.way) ? (
+              <Part way={step.way} words={words} />
+            ) : null}
+          </div>
           {voice.available ? (
             <Button
               variant={voice.on ? 'default' : 'outline'}
@@ -296,15 +376,31 @@ export function EasyPlayer({
               </span>
             </p>
             {step.view ? (
-              <Closeup view={step.view} onTap={() => go(at + 1)} />
+              <Closeup view={step.view} extras={extras} onTap={() => go(at + 1)} />
             ) : (
               <div
                 className="overflow-hidden rounded-3xl border-4 border-[#0b0f19] shadow-raised"
-                style={{ width: `min(100%, 32rem, calc(${ROOM} * 4 / 3))` }}
+                style={{ width: `min(100%, 32rem, calc(${room()} * 4 / 3))` }}
               >
                 {step.drawing}
               </div>
             )}
+            {extras ? (
+              <div className="flex flex-wrap justify-center gap-2">
+                {step.open ? (
+                  <Button asChild variant="outline">
+                    <a href={step.open} target="_blank" rel="noopener">
+                      <ExternalLinkIcon /> {words.open}
+                    </a>
+                  </Button>
+                ) : null}
+                {task > at + 1 ? (
+                  <Button variant="ghost" onClick={() => go(task)}>
+                    <SkipForwardIcon /> {words.skip}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
           </>
         ) : (
           <>

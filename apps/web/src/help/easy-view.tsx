@@ -3,14 +3,15 @@ import { HouseIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DRAWINGS } from './drawings';
+import { findNavItem } from '@/components/backoffice/nav-items';
 import {
   EASY_TOPICS,
-  EASY_WORDS,
   type EasyLesson,
   type EasyStep,
   type EasyTopic,
   type findLesson,
 } from './easy-guide';
+import { EASY_WORDS } from './easy-words';
 import { EasyPlayer, type EasyView, SeenTick } from './easy-player';
 import { HELP_LANGUAGE_NAMES, HELP_LANGUAGES, type HelpLanguage } from './manuals';
 import { SHOTS } from './shots';
@@ -19,9 +20,19 @@ import { SHOTS } from './shots';
 export const easyPath = (lang: HelpLanguage, page = ''): string =>
   `/help/${lang}/setup${page ? `/${page}` : ''}`;
 
+/** The address of the page on a picture: written out, or that of an entry of the menu. */
+function addressOf(lang: HelpLanguage, page: string): string {
+  if (page.startsWith('/')) return page;
+  // The menu opens the manuals in the reader's language.
+  if (page === 'help') return `/help/${lang}/owner`;
+  const item = findNavItem(page);
+  if (!item) throw new Error(`The menu has no entry called ${page}`);
+  return item.href;
+}
+
 /**
- * What a step shows of its screenshot: a close-up of about a phone's width around the thing to
- * tap, never beyond the edges of the picture.
+ * What a step shows of its screenshot: the whole screen, or a close-up of about a phone's width
+ * around the thing to tap, never beyond the edges of the picture.
  */
 export function viewOf(lang: HelpLanguage, step: EasyStep): EasyView | null {
   if (!step.shot) return null;
@@ -42,8 +53,12 @@ export function viewOf(lang: HelpLanguage, step: EasyStep): EasyView | null {
     width: (w / 100) * shot.width,
     height: (h / 100) * shot.height,
   };
-  const width = Math.min(shot.width, mark ? Math.max(420, spot.width * 1.15) : shot.width);
-  const height = Math.min(shot.height, Math.max(width * (mark ? 0.95 : 1.25), spot.height * 1.3));
+  const close = mark && !step.whole;
+  const width = Math.min(shot.width, close ? Math.max(420, spot.width * 1.15) : shot.width);
+  const height = Math.min(
+    shot.height,
+    step.whole ? shot.height : Math.max(width * (close ? 0.95 : 1.25), spot.height * 1.3),
+  );
   const around = (middle: number, size: number, limit: number) =>
     Math.min(limit - size, Math.max(0, middle - size / 2));
   const region = {
@@ -57,6 +72,8 @@ export function viewOf(lang: HelpLanguage, step: EasyStep): EasyView | null {
     width: shot.width,
     height: shot.height,
     region,
+    // A computer's screen gets the bar of a browser, with the address one sees there.
+    address: step.whole && step.page && width > height ? addressOf(lang, step.page) : null,
     spot: mark
       ? {
           x: ((spot.x - region.x) / width) * 100,
@@ -127,7 +144,7 @@ const TILE_DRAWING =
 const TILE_WORDS =
   'transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground group-active:bg-primary group-active:text-primary-foreground';
 
-/** «What do you want to do?»: three drawings. */
+/** «What do you want to do?»: four drawings. */
 export function EasyHome({ lang }: { lang: HelpLanguage }) {
   const words = EASY_WORDS[lang];
   return (
@@ -136,7 +153,7 @@ export function EasyHome({ lang }: { lang: HelpLanguage }) {
         <h1 className="text-3xl font-bold sm:text-4xl">{words.question}</h1>
         <p className="text-xl text-muted-foreground">{words.choose}</p>
       </div>
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {EASY_TOPICS.map((topic) => {
           const Drawing = DRAWINGS[topic.drawing];
           return (
@@ -187,11 +204,18 @@ function LessonTile({
   lesson: EasyLesson;
   number: number | null;
 }) {
-  const Drawing = DRAWINGS[lesson.drawing];
+  const Drawing = lesson.drawing ? DRAWINGS[lesson.drawing] : null;
+  const Icon = lesson.icon ? findNavItem(lesson.icon)?.icon : undefined;
   return (
     <Link href={easyPath(lang, lesson.id)} className={cn(TILE, 'relative flex h-full flex-col')}>
       <span className={cn(TILE_DRAWING, 'grid')}>
-        <Drawing lang={lang} />
+        {Drawing ? <Drawing lang={lang} /> : null}
+        {/* The very icon the reader will look for in the menu. */}
+        {Icon ? (
+          <span className="grid place-items-center bg-[#d9f2f3] py-6 text-[#0b0f19]">
+            <Icon className="size-14" strokeWidth={1.75} aria-hidden />
+          </span>
+        ) : null}
       </span>
       <span className="absolute top-2 right-2">
         <SeenTick id={lesson.id} label={EASY_WORDS[lang].seen} />
@@ -215,6 +239,17 @@ function LessonTile({
   );
 }
 
+/** The lessons of a topic under their headings, if they have any. */
+function groupsOf(topic: EasyTopic): { title?: EasyLesson['group']; lessons: EasyLesson[] }[] {
+  const groups: { title?: EasyLesson['group']; lessons: EasyLesson[] }[] = [];
+  for (const lesson of topic.lessons) {
+    const last = groups.at(-1);
+    if (last && last.title?.es === lesson.group?.es) last.lessons.push(lesson);
+    else groups.push({ title: lesson.group, lessons: [lesson] });
+  }
+  return groups;
+}
+
 /** The lessons of a topic, each with its drawing. */
 export function EasyTopicPage({ lang, topic }: { lang: HelpLanguage; topic: EasyTopic }) {
   const words = EASY_WORDS[lang];
@@ -226,13 +261,18 @@ export function EasyTopicPage({ lang, topic }: { lang: HelpLanguage; topic: Easy
           {topic.inOrder ? words.inOrder : words.choose}
         </p>
       </div>
-      <ol className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {topic.lessons.map((lesson, index) => (
-          <li key={lesson.id}>
-            <LessonTile lang={lang} lesson={lesson} number={topic.inOrder ? index + 1 : null} />
-          </li>
-        ))}
-      </ol>
+      {groupsOf(topic).map(({ title, lessons }) => (
+        <section key={title?.es ?? topic.id} className="grid gap-3">
+          {title ? <h2 className="text-xl font-bold">{title[lang]}</h2> : null}
+          <ol className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {lessons.map((lesson, index) => (
+              <li key={lesson.id}>
+                <LessonTile lang={lang} lesson={lesson} number={topic.inOrder ? index + 1 : null} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </Shell>
   );
 }
@@ -257,6 +297,8 @@ export function EasyLessonPage({
           say: step.say[lang],
           view: viewOf(lang, step),
           drawing: Drawing ? <Drawing lang={lang} /> : null,
+          way: step.way ?? false,
+          open: step.open && step.page ? addressOf(lang, step.page) : null,
         };
       })}
       done={lesson.done[lang]}

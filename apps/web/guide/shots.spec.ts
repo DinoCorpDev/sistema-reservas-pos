@@ -17,6 +17,52 @@ const DESK = { width: 1120, height: 1060 };
 /** Tables show their row of buttons without scrolling sideways. */
 const WIDE = { width: 1440, height: 1060 };
 const PHONE = { width: 390, height: 780 };
+/** A laptop, for the pictures of the whole screen: how to get to a place (DEC-064). */
+const SCREEN = { width: 1280, height: 800 };
+
+/** Every place of the backoffice: its entry in the menu, in German, and its address. */
+const PLACES = {
+  overview: ['Übersicht', '/backoffice'],
+  cash: ['Kasse', '/backoffice/cash'],
+  reports: ['Berichte', '/backoffice/reports'],
+  time: ['Arbeitszeit', '/backoffice/time'],
+  location: ['Standort', '/backoffice/location'],
+  floor: ['Bereiche & Tische', '/backoffice/floor'],
+  devices: ['Geräte & Stationen', '/backoffice/devices'],
+  users: ['Mitarbeitende', '/backoffice/users'],
+  products: ['Speisekarte', '/backoffice/catalog'],
+  categories: ['Kategorien', '/backoffice/catalog/categories'],
+  modifiers: ['Zusatzoptionen', '/backoffice/catalog/modifiers'],
+  tax: ['MWST', '/backoffice/tax'],
+  inventory: ['Inventar', '/backoffice/inventory'],
+  customers: ['Gäste', '/backoffice/customers'],
+  audit: ['Protokoll', '/backoffice/audit'],
+  syncConflicts: ['Konflikte', '/backoffice/sync-conflicts'],
+  supportAccess: ['Support-Zugang', '/backoffice/settings/support'],
+  apiKeys: ['API-Schlüssel', '/backoffice/settings/api-keys'],
+  brand: ['Marke', '/backoffice/settings/brand'],
+  plan: ['Mein Plan', '/backoffice/plan'],
+  account: ['Mein Konto', '/backoffice/account'],
+  help: ['Hilfe', '/help'],
+} as const;
+type Place = keyof typeof PLACES;
+/** What a laptop shows of the menu without scrolling it; the rest is further down. */
+const MENU_TOP: Place[] = [
+  'overview',
+  'cash',
+  'reports',
+  'time',
+  'location',
+  'floor',
+  'devices',
+  'users',
+  'products',
+  'categories',
+  'modifiers',
+  'tax',
+  'inventory',
+];
+const MENU_DOWN = (Object.keys(PLACES) as Place[]).filter((place) => !MENU_TOP.includes(place));
 
 async function newPage(browser: Browser, lang: GuideLanguage, viewport = DESK): Promise<Page> {
   const context = await browser.newContext({
@@ -106,6 +152,10 @@ for (const lang of ['es', 'de'] as const) {
       await save.click();
       await expect(officeDialog).toBeHidden();
     };
+    await office.setViewportSize(SCREEN);
+    await office.goto('/');
+    await book.take(office, 'front', [office.getByTestId('start-backoffice')]);
+    await office.setViewportSize(DESK);
     await office.goto('/login');
     const email = office.locator('#email');
     const password = office.locator('#password');
@@ -141,28 +191,100 @@ for (const lang of ['es', 'de'] as const) {
       tall: 500,
     });
 
-    // Where everything is: the menu on the left, one picture for each place the guide opens.
+    // How to get everywhere (DEC-064): the whole screen with its menu, on a computer and on a
+    // phone, and what each place looks like on arrival.
+    const linkOf = (page: Page, place: Place) =>
+      page.locator('aside').getByRole('link', { name: w(PLACES[place][0], 'nav.'), exact: true });
     const sidebar = office.locator('aside');
-    const menu = async (id: string, german: string) => {
-      const link = sidebar.getByRole('link', { name: w(german, 'nav.'), exact: true });
-      await link.scrollIntoViewIfNeeded();
-      await book.take(office, `menu-${id}`, [link], { around: sidebar, margin: 0 });
+    const inMenu = (places: Place[]) =>
+      Object.fromEntries(places.map((place) => [place, linkOf(office, place)]));
+    const group = (index: number) => sidebar.locator('nav > div').nth(index);
+    await office.setViewportSize(SCREEN);
+    // From the top of the page, as one arrives.
+    await office.evaluate(() => window.scrollTo(0, 0));
+    await book.take(office, 'office', [sidebar], {
+      also: {
+        ...inMenu(MENU_TOP),
+        'group-operation': group(0),
+        'group-location': group(1),
+        'group-menu': group(2),
+      },
+    });
+    await sidebar.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    await book.take(office, 'office-down', [sidebar], {
+      also: { ...inMenu(MENU_DOWN), 'group-control': group(3), 'group-settings': group(4) },
+    });
+    await office.setViewportSize(PHONE);
+    await office.evaluate(() => window.scrollTo(0, 0));
+    const menuButton = button(office, w('Menü', 'nav.'));
+    await book.take(office, 'office-phone', [menuButton]);
+    await menuButton.click();
+    await book.take(office, 'office-phone-menu', [
+      officeDialog.getByRole('link', { name: w('Bereiche & Tische', 'nav.'), exact: true }),
+    ]);
+    await office.keyboard.press('Escape');
+    await office.setViewportSize(DESK);
+
+    /** The place as one finds it: the whole screen, its title and, by name, what to use there. */
+    const arrive = async (
+      page: Page,
+      place: Place,
+      also: (page: Page) => Record<string, Locator>,
+    ) => {
+      await page.setViewportSize(SCREEN);
+      const [, path] = PLACES[place];
+      const outside = place === 'help';
+      await page.goto(outside ? `/help/${lang}/owner` : path);
+      const title = page.getByRole('heading', { level: 1 }).first();
+      await expect(title).toBeVisible();
+      if (!outside) await linkOf(page, place).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      await book.take(page, `at-${place}`, [title], { also: also(page) });
     };
-    await menu('location', 'Standort');
-    await menu('floor', 'Bereiche & Tische');
-    await menu('devices', 'Geräte & Stationen');
-    await menu('users', 'Mitarbeitende');
-    await menu('categories', 'Kategorien');
-    await menu('catalog', 'Speisekarte');
-    await menu('plan', 'Mein Plan');
-    await menu('support', 'Support-Zugang');
+    const useThere: Partial<Record<Place, (page: Page) => Record<string, Locator>>> = {
+      modifiers: (page) => ({ main: button(page, w('Neue Gruppe', 'modifiers.')) }),
+      inventory: (page) => ({ main: button(page, w('Neue Rohware', 'inventory.new')).first() }),
+      customers: (page) => ({ main: button(page, w('Neuer Gast')) }),
+      brand: (page) => ({ colors: page.getByTestId('brand-own-colors') }),
+      plan: (page) => ({ main: button(page, w('Übungsbetrieb erstellen')) }),
+      reports: (page) => ({ main: page.getByRole('main').getByRole('navigation').first() }),
+    };
+    // With the day's numbers they say more: these are taken once the day is closed.
+    const LATER: Place[] = ['cash', 'reports', 'time', 'audit'];
+    const arriveAt = async (places: Place[]) => {
+      const queue = [...places];
+      await Promise.all(
+        [1, 2, 3].map(async () => {
+          const page = await office.context().newPage();
+          for (let place = queue.shift(); place; place = queue.shift()) {
+            await arrive(page, place, useThere[place] ?? (() => ({})));
+          }
+          await page.close();
+        }),
+      );
+    };
+    await arriveAt((Object.keys(PLACES) as Place[]).filter((place) => !LATER.includes(place)));
+
+    // The restaurant's own colours and logo.
+    await office.goto(PLACES.brand[1]);
+    await office.getByTestId('brand-own-colors').click();
+    const mainColour = office.locator('input[type=color]').first();
+    await book.take(office, 'brand-colors', [mainColour], {
+      around: mainColour.locator('xpath=ancestor::*[.//button[@role="switch"]][1]'),
+    });
+    const upload = button(office, w('Logo hochladen')).first();
+    const saveBrand = office.getByTestId('brand-save');
+    await book.take(office, 'brand-logo', [upload, saveBrand], {
+      around: [office.getByText(w('Für helle Flächen'), { exact: true }), saveBrand],
+      margin: [70, 28],
+    });
+
     /** The button at the top of a page that starts something new. */
     const pageButton = async (id: string, mark: Locator, tall = 420) =>
       book.take(office, id, [mark], { around: office.getByRole('main'), margin: 0, tall });
 
     // ── 3. The location ───────────────────────────────────────────────────
     await office.goto('/backoffice/location');
-    await menu('home', 'Übersicht');
     const form = office.locator('form').first();
     await form.locator('#loc-vatUid').fill('CHE-109.322.551');
     const saveLocation = form.getByRole('button', { name: w('Speichern', 'common.') });
@@ -443,6 +565,11 @@ for (const lang of ['es', 'de'] as const) {
     };
 
     const practice = await newPage(browser, lang, PHONE);
+    await practice.goto('/');
+    await book.take(practice, 'front-phone', [
+      practice.getByTestId('start-pos'),
+      practice.getByTestId('start-kds'),
+    ]);
     await practice.goto('/pos');
     const codeField = practice.getByLabel(w('Kopplungscode', 'pos.pairing.'));
     await codeField.fill('ABCD-2345');
@@ -705,6 +832,7 @@ for (const lang of ['es', 'de'] as const) {
     await till.keyboard.press('Escape');
 
     // ── 17 and 18. Numbers and changes, in the backoffice ─────────────────
+    await arriveAt(LATER);
     await office.goto('/backoffice/reports');
     await expect(office.getByRole('main')).toBeVisible();
     await office.waitForTimeout(800);

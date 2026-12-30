@@ -1,5 +1,5 @@
 import type { DrawingId } from './drawings';
-import type { HelpLanguage } from './manuals';
+import { type PlaceKey, wayTo, wayToDevice, WHERE } from './easy-places';
 import type { InBoth, ShotId } from './picture-guide';
 
 /**
@@ -13,15 +13,29 @@ export interface EasyStep {
   /** What to tap on the screenshot: the number of its mark, or the name of one of its spots. */
   tap?: number | string;
   drawing?: DrawingId;
+  /** The whole screen instead of a close-up, to show in which part of it something is (DEC-064). */
+  whole?: boolean;
+  /** The page on the picture: its address, or its place in the backoffice. */
+  page?: string;
+  /** With a button that opens that page. */
+  open?: boolean;
+  /** Still on the way to the place where the task is done (DEC-064). */
+  way?: boolean;
 }
 
 export interface EasyLesson {
   id: string;
   title: InBoth;
-  drawing: DrawingId;
+  drawing?: DrawingId;
+  /** Instead of a drawing, the icon of this entry of the menu. */
+  icon?: PlaceKey;
+  /** The heading it goes under, among the lessons of its topic. */
+  group?: InBoth;
   steps: EasyStep[];
   /** What the reader has achieved. */
   done: InBoth;
+  /** The lesson that follows, when it is not the next one of the topic. */
+  then?: string;
 }
 
 export interface EasyTopic {
@@ -39,6 +53,13 @@ const tap = (shot: ShotId, spot: number | string, es: string, de: string): EasyS
   tap: spot,
   say: { es, de },
 });
+/** The same, on the whole screen: where on it the thing is. */
+const where = (shot: ShotId, spot: number | string, es: string, de: string): EasyStep => ({
+  shot,
+  tap: spot,
+  whole: true,
+  say: { es, de },
+});
 const look = (shot: ShotId, es: string, de: string): EasyStep => ({ shot, say: { es, de } });
 const draw = (drawing: DrawingId, es: string, de: string): EasyStep => ({
   drawing,
@@ -52,6 +73,7 @@ const DAY: EasyLesson[] = [
     drawing: 'cash-count',
     done: { es: 'La caja está abierta. Ya puede vender.', de: 'Die Kasse ist offen.' },
     steps: [
+      ...wayToDevice('pos').slice(0, 1),
       tap('pin', 1, 'Escriba su PIN.', 'Ihren PIN eintippen.'),
       tap('pin', 2, 'Toque «Desbloquear».', 'Auf «Entsperren» tippen.'),
       tap('clock-in', 1, 'Toque «Empezar turno».', 'Auf «Einstempeln» tippen.'),
@@ -77,6 +99,7 @@ const DAY: EasyLesson[] = [
     drawing: 'take-order',
     done: { es: 'La cocina ya tiene el pedido.', de: 'Die Küche hat die Bestellung.' },
     steps: [
+      ...wayToDevice('pos'),
       tap('floor', 1, 'Toque la mesa.', 'Auf den Tisch tippen.'),
       tap(
         'guests',
@@ -102,6 +125,7 @@ const DAY: EasyLesson[] = [
     drawing: 'cook',
     done: { es: 'El mesero ya sabe que está listo.', de: 'Der Service weiss: Es ist fertig.' },
     steps: [
+      ...wayToDevice('kds'),
       look('kitchen', 'Aquí llega el pedido.', 'Hier kommt die Bestellung an.'),
       tap(
         'kitchen',
@@ -118,6 +142,7 @@ const DAY: EasyLesson[] = [
     drawing: 'serve',
     done: { es: 'La mesa ya tiene su comida.', de: 'Das Essen ist am Tisch.' },
     steps: [
+      ...wayToDevice('pos'),
       draw('serve', 'Lleve los platos a la mesa.', 'Die Teller an den Tisch bringen.'),
       tap('floor-busy', 1, 'Toque la mesa.', 'Auf den Tisch tippen.'),
       tap('served', 1, 'Toque «Servido».', 'Auf «Serviert» tippen.'),
@@ -129,6 +154,7 @@ const DAY: EasyLesson[] = [
     drawing: 'pay-cash',
     done: { es: 'La mesa quedó libre.', de: 'Der Tisch ist wieder frei.' },
     steps: [
+      ...wayToDevice('pos'),
       tap('floor-busy', 1, 'Toque la mesa.', 'Auf den Tisch tippen.'),
       tap('pay', 1, 'Toque «Cobrar».', 'Auf «Bezahlen» tippen.'),
       tap('payment', 1, 'Toque «Efectivo».', 'Auf «Bar» tippen.'),
@@ -149,6 +175,7 @@ const DAY: EasyLesson[] = [
     drawing: 'card-terminal',
     done: { es: 'La mesa quedó libre.', de: 'Der Tisch ist wieder frei.' },
     steps: [
+      ...wayToDevice('pos'),
       tap('floor-busy', 1, 'Toque la mesa.', 'Auf den Tisch tippen.'),
       tap('pay', 1, 'Toque «Cobrar».', 'Auf «Bezahlen» tippen.'),
       tap('payment-card', 1, 'Toque «Tarjeta».', 'Auf «Karte» tippen.'),
@@ -174,6 +201,7 @@ const DAY: EasyLesson[] = [
     drawing: 'good-night',
     done: { es: 'El día está cerrado. ¡Buenas noches!', de: 'Der Tag ist zu. Gute Nacht!' },
     steps: [
+      ...wayToDevice('pos'),
       draw(
         'pay-cash',
         'Primero: que todas las mesas hayan pagado.',
@@ -225,6 +253,12 @@ const PROBLEM: EasyLesson[] = [
       de: 'Ist die Wolke wieder grün, läuft alles von selbst weiter.',
     },
     steps: [
+      where(
+        'offline',
+        1,
+        'En la caja, mire la nube de arriba.',
+        'An der Kasse oben auf die Wolke schauen.',
+      ),
       tap(
         'offline',
         1,
@@ -251,12 +285,7 @@ const PROBLEM: EasyLesson[] = [
     drawing: 'no-dish',
     done: { es: 'Ya nadie puede pedir ese plato.', de: 'Niemand kann es mehr bestellen.' },
     steps: [
-      tap(
-        'menu-catalog',
-        1,
-        'En el computador, toque «Carta».',
-        'Am Computer auf «Speisekarte» tippen.',
-      ),
+      ...wayTo('products'),
       tap(
         'sold-out',
         1,
@@ -277,12 +306,7 @@ const PROBLEM: EasyLesson[] = [
     drawing: 'no-phone',
     done: { es: 'Ese celular ya no sirve para nadie.', de: 'Mit diesem Handy geht nichts mehr.' },
     steps: [
-      tap(
-        'menu-devices',
-        1,
-        'En el computador, toque «Dispositivos y estaciones».',
-        'Am Computer auf «Geräte & Stationen» tippen.',
-      ),
+      ...wayTo('devices'),
       tap(
         'deactivate',
         1,
@@ -301,12 +325,7 @@ const PROBLEM: EasyLesson[] = [
       de: 'Rufen Sie DINOLABS an: Wir können jetzt helfen.',
     },
     steps: [
-      tap(
-        'menu-support',
-        1,
-        'En el computador, toque «Acceso de soporte».',
-        'Am Computer auf «Support-Zugang» tippen.',
-      ),
+      ...wayTo('supportAccess'),
       tap('support-access', 1, 'Toque «Otorgar acceso».', 'Auf «Zugang gewähren» tippen.'),
       tap('support-grant', 1, 'Elija por cuántas horas.', 'Wählen, für wie viele Stunden.'),
       tap('support-grant', 'reason', 'Escriba qué pasa.', 'Eintippen, was los ist.'),
@@ -327,6 +346,7 @@ const FIRST: EasyLesson[] = [
         'En el computador, abra la dirección que le dieron.',
         'Am Computer die Adresse öffnen, die Sie erhalten haben.',
       ),
+      { ...where('front', 1, 'Toque «Backoffice».', 'Auf «Backoffice» tippen.'), page: '/' },
       tap('login', 1, 'Escriba su correo.', 'Ihre E-Mail eintippen.'),
       tap(
         'login',
@@ -343,6 +363,78 @@ const FIRST: EasyLesson[] = [
       ),
       tap('password', 2, 'Escríbala otra vez, igual.', 'Noch einmal genau gleich eintippen.'),
       tap('password', 3, 'Toque «Cambiar contraseña».', 'Auf «Passwort ändern» tippen.'),
+      {
+        ...where(
+          'at-overview',
+          1,
+          'Esta es la página principal del backoffice.',
+          'Das ist die Hauptseite des Backoffice.',
+        ),
+        page: 'overview',
+      },
+    ],
+  },
+  {
+    id: 'menu',
+    title: { es: 'Conocer el menú', de: 'Das Menü kennenlernen' },
+    drawing: 'where',
+    done: { es: 'Ya sabe dónde está todo.', de: 'Sie wissen jetzt, wo alles ist.' },
+    steps: [
+      {
+        ...where(
+          'office',
+          1,
+          'A la izquierda está el menú. Todo empieza ahí.',
+          'Links ist das Menü. Hier beginnt alles.',
+        ),
+        page: 'overview',
+      },
+      tap(
+        'office',
+        'group-operation',
+        '«Operación»: el dinero, los reportes y las horas.',
+        '«Tagesgeschäft»: Geld, Berichte und Arbeitszeit.',
+      ),
+      tap(
+        'office',
+        'group-location',
+        '«Local»: sus datos, las mesas, los celulares y el personal.',
+        '«Standort»: Ihre Angaben, Tische, Handys und das Team.',
+      ),
+      tap(
+        'office',
+        'group-menu',
+        '«Carta e inventario»: los platos y los precios.',
+        '«Speisekarte & Lager»: Gerichte und Preise.',
+      ),
+      {
+        ...where(
+          'office-down',
+          1,
+          '¿Falta algo? Baje en el menú: hay más.',
+          'Fehlt etwas? Im Menü nach unten scrollen: Da ist noch mehr.',
+        ),
+        page: 'overview',
+      },
+      tap(
+        'office-down',
+        'group-control',
+        '«Clientes y control»: los clientes y quién hizo qué.',
+        '«Gäste & Kontrolle»: Gäste und wer was gemacht hat.',
+      ),
+      tap(
+        'office-down',
+        'group-settings',
+        '«Ajustes»: el logo, los colores y la ayuda.',
+        '«Einstellungen»: Logo, Farben und Hilfe.',
+      ),
+      where(
+        'office-phone',
+        1,
+        '¿Está en un celular? Toque las tres rayas.',
+        'Am Handy? Auf die drei Striche tippen.',
+      ),
+      where('office-phone-menu', 1, 'Sale el mismo menú.', 'Dasselbe Menü erscheint.'),
     ],
   },
   {
@@ -351,7 +443,7 @@ const FIRST: EasyLesson[] = [
     drawing: 'papers',
     done: { es: 'El recibo sale con sus datos.', de: 'Ihre Angaben stehen auf dem Beleg.' },
     steps: [
-      tap('menu-location', 1, 'Toque «Sede».', 'Auf «Standort» tippen.'),
+      ...wayTo('location'),
       tap('location', 2, 'Escriba su número UID.', 'Ihre UID-Nummer eintippen.'),
       tap('location-save', 1, 'Baje y toque «Guardar».', 'Nach unten und auf «Speichern» tippen.'),
     ],
@@ -362,7 +454,7 @@ const FIRST: EasyLesson[] = [
     drawing: 'table',
     done: { es: 'Repita con cada mesa.', de: 'Für jeden Tisch wiederholen.' },
     steps: [
-      tap('menu-floor', 1, 'Toque «Áreas y mesas».', 'Auf «Bereiche & Tische» tippen.'),
+      ...wayTo('floor'),
       tap('new-area', 1, 'Toque «Nueva área».', 'Auf «Neuer Bereich» tippen.'),
       tap(
         'area',
@@ -388,12 +480,7 @@ const FIRST: EasyLesson[] = [
     drawing: 'cook',
     done: { es: 'Los pedidos ya tienen a dónde ir.', de: 'Die Bestellungen haben ein Ziel.' },
     steps: [
-      tap(
-        'menu-devices',
-        1,
-        'Toque «Dispositivos y estaciones».',
-        'Auf «Geräte & Stationen» tippen.',
-      ),
+      ...wayTo('devices'),
       tap('stations-tab', 1, 'Toque «Estaciones de cocina».', 'Auf «Küchenstationen» tippen.'),
       tap('new-station', 1, 'Toque «Nueva estación».', 'Auf «Neue Station» tippen.'),
       tap('station', 1, 'Escriba Cocina.', 'Küche eintippen.'),
@@ -414,7 +501,7 @@ const FIRST: EasyLesson[] = [
         '¿Su carta es larga? Mándela a DINOLABS y sáltese esto.',
         'Lange Karte? An DINOLABS schicken und das hier überspringen.',
       ),
-      tap('menu-categories', 1, 'Toque «Categorías».', 'Auf «Kategorien» tippen.'),
+      ...wayTo('categories'),
       tap('new-category', 1, 'Toque «Nueva categoría».', 'Auf «Neue Kategorie» tippen.'),
       tap(
         'category',
@@ -431,7 +518,7 @@ const FIRST: EasyLesson[] = [
     drawing: 'dish',
     done: { es: 'Repita con cada plato.', de: 'Für jedes Gericht wiederholen.' },
     steps: [
-      tap('menu-catalog', 1, 'Toque «Carta».', 'Auf «Speisekarte» tippen.'),
+      ...wayTo('products'),
       tap('new-dish', 1, 'Toque «Nuevo plato».', 'Auf «Neues Gericht» tippen.'),
       tap('dish', 1, 'Escriba el nombre del plato.', 'Den Namen des Gerichts eintippen.'),
       tap('dish', 'group', '¿De qué grupo es? Elíjalo.', 'Welche Gruppe ist es? Auswählen.'),
@@ -470,7 +557,7 @@ const FIRST: EasyLesson[] = [
       de: 'Für jede Person wiederholen. Es braucht eine Geschäftsführung und jemanden in der Küche.',
     },
     steps: [
-      tap('menu-users', 1, 'Toque «Personal».', 'Auf «Mitarbeitende» tippen.'),
+      ...wayTo('users'),
       tap('new-person', 1, 'Toque «Nueva persona».', 'Auf «Neue Person» tippen.'),
       tap('person', 1, 'Escriba el nombre.', 'Den Namen eintippen.'),
       tap('person', 2, 'Invente un PIN de 4 números.', 'Einen PIN mit 4 Ziffern ausdenken.'),
@@ -480,17 +567,43 @@ const FIRST: EasyLesson[] = [
     ],
   },
   {
+    id: 'brand',
+    title: { es: 'Poner su logo y sus colores', de: 'Logo und Farben einstellen' },
+    drawing: 'brand',
+    done: {
+      es: 'La caja y la cocina ya tienen su logo y sus colores.',
+      de: 'Kasse und Küche zeigen jetzt Ihr Logo und Ihre Farben.',
+    },
+    steps: [
+      ...wayTo('brand'),
+      tap(
+        'at-brand',
+        'colors',
+        '¿Quiere sus propios colores? Toque este botón.',
+        'Eigene Farben? Auf diesen Schalter tippen.',
+      ),
+      tap(
+        'brand-colors',
+        1,
+        'Toque el cuadro y elija su color.',
+        'Auf das Feld tippen und Ihre Farbe wählen.',
+      ),
+      tap(
+        'brand-logo',
+        1,
+        'Más abajo, toque «Subir logo» y elija su imagen.',
+        'Weiter unten auf «Logo hochladen» tippen und Ihr Bild wählen.',
+      ),
+      tap('brand-logo', 2, 'Toque «Guardar marca».', 'Auf «Marke speichern» tippen.'),
+    ],
+  },
+  {
     id: 'till',
     title: { es: 'Crear la caja', de: 'Kasse anlegen' },
     drawing: 'till-device',
     done: { es: 'La caja está en la lista.', de: 'Die Kasse steht in der Liste.' },
     steps: [
-      tap(
-        'menu-devices',
-        1,
-        'Toque «Dispositivos y estaciones».',
-        'Auf «Geräte & Stationen» tippen.',
-      ),
+      ...wayTo('devices'),
       tap('new-device', 1, 'Toque «Nuevo dispositivo».', 'Auf «Neues Gerät» tippen.'),
       tap('device-till', 1, 'Escriba Caja 1.', 'Kasse 1 eintippen.'),
       tap('device-till', 'prefix', 'Aquí escriba K1.', 'Hier K1 eintippen.'),
@@ -503,6 +616,7 @@ const FIRST: EasyLesson[] = [
     drawing: 'kitchen-stand',
     done: { es: 'La cocina está en la lista.', de: 'Die Küche steht in der Liste.' },
     steps: [
+      ...wayTo('devices'),
       tap(
         'new-device',
         1,
@@ -535,11 +649,12 @@ const FIRST: EasyLesson[] = [
       de: 'Verbunden. Beim anderen Gerät gleich machen.',
     },
     steps: [
+      ...wayTo('devices'),
       tap(
         'devices',
         1,
-        'En el computador: en la fila de la caja, toque «Vincular».',
-        'Am Computer: in der Zeile der Kasse auf «Koppeln» tippen.',
+        'En la fila de la caja, toque «Vincular».',
+        'In der Zeile der Kasse auf «Koppeln» tippen.',
       ),
       tap(
         'pairing-code',
@@ -586,11 +701,12 @@ const FIRST: EasyLesson[] = [
         'Auf Teilen tippen. Dann «Zum Home-Bildschirm».',
       ),
       draw('iphone-icon', 'Abra el ícono nuevo.', 'Das neue Symbol öffnen.'),
+      ...wayTo('devices'),
       tap(
         'devices',
         1,
-        'En el computador: en la fila de la caja, toque «Vincular».',
-        'Am Computer: in der Zeile der Kasse auf «Koppeln» tippen.',
+        'En la fila de la caja, toque «Vincular».',
+        'In der Zeile der Kasse auf «Koppeln» tippen.',
       ),
       tap('pairing-code', 2, 'Sale este código.', 'Dieser Code erscheint.'),
       tap('phone-code', 1, 'Escriba el código en el iPhone.', 'Den Code am iPhone eintippen.'),
@@ -606,6 +722,7 @@ const FIRST: EasyLesson[] = [
       de: 'Bestellungen gehen jetzt auch mit diesem Handy.',
     },
     steps: [
+      ...wayToDevice('pos'),
       tap(
         'phone-button',
         1,
@@ -633,12 +750,7 @@ const FIRST: EasyLesson[] = [
         'Haga esto el día que abre de verdad.',
         'Erst am Tag machen, an dem Sie wirklich öffnen.',
       ),
-      tap(
-        'menu-home',
-        1,
-        'En el computador, toque «Resumen».',
-        'Am Computer auf «Übersicht» tippen.',
-      ),
+      ...wayTo('overview'),
       tap('activate', 1, 'Toque «Activar operación».', 'Auf «Betrieb aktivieren» tippen.'),
     ],
   },
@@ -667,68 +779,34 @@ export const EASY_TOPICS: EasyTopic[] = [
     inOrder: true,
     lessons: FIRST,
   },
+  {
+    id: 'where',
+    title: { es: '¿Dónde está cada cosa?', de: 'Wo ist was?' },
+    hint: { es: 'Cómo llegar a cada sección', de: 'Der Weg zu jedem Bereich' },
+    drawing: 'where',
+    lessons: WHERE,
+  },
 ];
 
-export const EASY_WORDS: Record<
-  HelpLanguage,
-  {
-    question: string;
-    choose: string;
-    inOrder: string;
-    home: string;
-    back: string;
-    next: string;
-    start: string;
-    listen: string;
-    done: string;
-    seen: string;
-    again: string;
-    then: string;
-    of: (step: number, total: number) => string;
-    everything: string;
-  }
-> = {
-  es: {
-    question: '¿Qué quiere hacer?',
-    choose: 'Toque un dibujo.',
-    inOrder: 'Haga uno después del otro.',
-    home: 'Inicio',
-    back: 'Atrás',
-    next: 'Siguiente',
-    start: 'Empezar',
-    listen: 'Leer en voz alta',
-    done: '¡Listo!',
-    seen: 'Ya lo vio',
-    again: 'Ver otra vez',
-    then: 'Sigue:',
-    of: (step, total) => `${step} de ${total}`,
-    everything: 'Ver la guía completa en una página',
-  },
-  de: {
-    question: 'Was möchten Sie tun?',
-    choose: 'Auf ein Bild tippen.',
-    inOrder: 'Eines nach dem anderen.',
-    home: 'Start',
-    back: 'Zurück',
-    next: 'Weiter',
-    start: 'Beginnen',
-    listen: 'Vorlesen',
-    done: 'Geschafft!',
-    seen: 'Schon gesehen',
-    again: 'Noch einmal',
-    then: 'Als Nächstes:',
-    of: (step, total) => `${step} von ${total}`,
-    everything: 'Die ganze Anleitung auf einer Seite',
-  },
-};
-
-/** A lesson with the topic it belongs to and the one that follows. */
-export function findLesson(id: string) {
+/**
+ * A lesson with the topic it belongs to and the one that follows. A way to a place goes on with
+ * the lesson that explains it, never with the way to another place.
+ */
+export function findLesson(id: string): {
+  topic: EasyTopic;
+  lesson: EasyLesson;
+  next: EasyLesson | null;
+} | null {
   for (const topic of EASY_TOPICS) {
     const index = topic.lessons.findIndex((lesson) => lesson.id === id);
-    if (index >= 0) {
-      return { topic, lesson: topic.lessons[index]!, next: topic.lessons[index + 1] ?? null };
-    }
+    if (index < 0) continue;
+    const lesson = topic.lessons[index]!;
+    const next = lesson.then
+      ? findLesson(lesson.then)?.lesson
+      : lesson.group
+        ? null
+        : topic.lessons[index + 1];
+    return { topic, lesson, next: next ?? null };
   }
   return null;
 }

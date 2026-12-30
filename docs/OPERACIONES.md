@@ -218,7 +218,7 @@ logs web | jq -r 'select(.status >= 500) | .route' | sort | uniq -c | sort -rn
 2. Llamar al dueño y darle tres cosas:
    - el enlace del backoffice (`https://DOMAIN/login`);
    - su correo y la contraseña temporal, **por teléfono**, nunca en el mismo mensaje que el enlace;
-   - el enlace a la guía `https://DOMAIN/help/de/setup` («Schritt für Schritt»; en español `/help/es/setup`, «Paso a paso»). Empieza con «¿Qué quiere hacer?» y muestra una sola cosa por pantalla (DEC-063). Cada tarea tiene su propio enlace, por ejemplo `/help/de/setup/order` para tomar un pedido. La guía completa en una página, para imprimir, está en `/help/de/setup/all` (DEC-062).
+   - el enlace a la guía `https://DOMAIN/help/de/setup` («Schritt für Schritt»; en español `/help/es/setup`, «Paso a paso»). Empieza con «¿Qué quiere hacer?» y muestra una sola cosa por pantalla (DEC-063). Cada tarea tiene su propio enlace, por ejemplo `/help/de/setup/order` para tomar un pedido. Todas empiezan por cómo llegar, y `/help/de/setup/where` muestra dónde está cada sección del backoffice (DEC-064). La guía completa en una página, para imprimir, está en `/help/de/setup/all` (DEC-062).
 3. El dueño sigue la guía: completa la lista del «Resumen» y vincula sus celulares y tablets con el código de «Geräte & Stationen» (en Android, escaneando el QR; en iPhone y iPad, escribiéndolo en la app ya guardada en inicio). La impresora de recibos aparece como «Empfohlen» y no frena la activación.
 4. Si se traba, pedirle el «Support-Zugang» y revisar con él por teléfono. Todo lo que hace soporte queda registrado.
 5. Qué necesita el local: wifi estable, un celular o una tablet para la caja y otro para la cocina (iPhone, iPad o Android, con Safari o Chrome al día), con cargador.

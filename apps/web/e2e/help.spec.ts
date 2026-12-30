@@ -1,5 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, type Page, test } from '@playwright/test';
+import { SECTIONS } from '../src/components/backoffice/nav-items';
 import { pairPos, unlockPos } from './pos-helpers';
+
+/** The words of the backoffice menu, as the screens show them. */
+const namesIn = (lang: string) =>
+  JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', 'messages', lang, 'core.json'), 'utf8'),
+  ) as Record<'nav' | 'navSection', Record<string, string>>;
+const NAMES = { de: namesIn('de'), es: namesIn('es') };
 
 /**
  * Manuals per role (RNF-21): the till opens its role's manual in a new tab, in German; it
@@ -86,7 +96,13 @@ test('the easy guide goes one tap at a time', async ({ page }) => {
   await page.getByRole('link', { name: 'Trabajar hoy' }).click();
   await page.getByRole('link', { name: 'Tomar un pedido' }).click();
 
+  // First how to get there (DEC-064), which whoever is there already skips.
   const say = page.getByTestId('easy-say');
+  const part = page.getByTestId('easy-part');
+  await expect(say).toContainText('abra Zitas');
+  await expect(part).toHaveText('Cómo llegar');
+  await page.getByRole('button', { name: 'Ya estoy ahí' }).click();
+  await expect(part).toHaveText('Qué hacer');
   await expect(say).toContainText('Toque la mesa.');
   await page.getByTestId('easy-spot').click();
   await expect(say).toContainText('¿Cuántas personas son?');
@@ -96,28 +112,61 @@ test('the easy guide goes one tap at a time', async ({ page }) => {
   await expect(say).toContainText('¿Cuántas personas son?');
 
   const done = page.getByTestId('easy-done');
-  for (let step = 2; step <= 7; step += 1) {
-    await expect(say).toContainText(`${step} de 7`);
+  for (let step = 4; step <= 9; step += 1) {
+    await expect(say).toContainText(`${step} de 9`);
     await page.getByRole('button', { name: 'Siguiente' }).click();
   }
   await expect(done).toContainText('¡Listo!');
   // The next lesson starts at its first picture, and «back» returns to the end of this one.
   await page.getByRole('link', { name: 'Sigue: Cocinar' }).click();
   await expect(page.getByRole('heading', { name: 'Cocinar' })).toBeVisible();
-  await expect(say).toContainText('1 de 3');
+  await expect(say).toContainText('1 de 5');
   await page.goBack();
   await expect(done).toContainText('¡Listo!');
   await page.getByRole('link', { name: 'Inicio' }).click();
   await expect(page.getByTestId('easy-seen')).toHaveCount(1);
 });
 
+/**
+ * «Where is everything?» (DEC-064): one way for every entry of the backoffice menu, with the name
+ * and the address it has there, and from it to the lesson that explains the place.
+ */
+for (const lang of ['de', 'es'] as const) {
+  test(`the easy guide shows the way to every place in ${lang}`, async ({ page }) => {
+    const entries = SECTIONS.flatMap(({ items }) => items);
+    await page.goto(`/help/${lang}/setup/where`);
+    const tiles = page.getByRole('listitem').getByRole('link');
+    await expect(tiles).toHaveText(entries.map(({ key }) => NAMES[lang].nav[key]!));
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(
+      SECTIONS.map(({ key }) => NAMES[lang].navSection[key]!),
+    );
+
+    await page.goto(`/help/${lang}/setup/where-floor`);
+    const next = page.getByRole('button', { name: lang === 'de' ? 'Weiter' : 'Siguiente' });
+    const address = page.getByTestId('easy-address');
+    await expect(address).toHaveText(/\/$/);
+    for (let step = 1; step < 5; step += 1) await next.click();
+    await expect(address).toHaveText(/\/backoffice\/floor$/);
+    const open = page.getByRole('link', {
+      name: lang === 'de' ? 'Diese Seite öffnen' : 'Abrir esta página',
+    });
+    await expect(open).toHaveAttribute('href', '/backoffice/floor');
+    await next.click();
+    await page
+      .getByRole('link', { name: lang === 'de' ? 'Tische anlegen' : 'Crear las mesas' })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/help/${lang}/setup/tables$`));
+  });
+}
+
 for (const lang of ['de', 'es']) {
-  test(`every lesson of the easy guide opens in ${lang}`, async ({ page }) => {
+  test(`every lesson of the easy guide opens in ${lang}`, async ({ page, context }) => {
     test.setTimeout(120_000);
     // A small phone: the long German titles must fit too.
-    await page.setViewportSize({ width: 360, height: 640 });
+    const phone = { width: 360, height: 640 };
+    await page.setViewportSize(phone);
     const lessons = new Set<string>();
-    for (const topic of ['day', 'problem', 'first']) {
+    for (const topic of ['day', 'problem', 'first', 'where']) {
       await page.goto(`/help/${lang}/setup/${topic}`);
       const links = await page
         .getByRole('listitem')
@@ -125,10 +174,10 @@ for (const lang of ['de', 'es']) {
         .evaluateAll((items) => items.map((item) => item.getAttribute('href')!));
       links.forEach((link) => lessons.add(link));
     }
-    expect(lessons.size).toBe(24);
+    expect(lessons.size).toBe(48);
 
     const problems: string[] = [];
-    for (const lesson of lessons) {
+    const walk = async (page: Page, lesson: string) => {
       await page.goto(lesson);
       const next = page.getByRole('button', { name: lang === 'de' ? 'Weiter' : 'Siguiente' });
       const say = page.getByTestId('easy-say');
@@ -153,7 +202,19 @@ for (const lang of ['de', 'es']) {
         await next.click();
       }
       await expect(page.getByTestId('easy-done')).toBeVisible();
-    }
+    };
+    // Four tabs share the lessons: one after another they take over a minute.
+    const waiting = [...lessons];
+    await Promise.all(
+      [1, 2, 3, 4].map(async () => {
+        const tab = await context.newPage();
+        await tab.setViewportSize(phone);
+        for (let lesson = waiting.shift(); lesson; lesson = waiting.shift()) {
+          await walk(tab, lesson);
+        }
+        await tab.close();
+      }),
+    );
     expect(problems).toEqual([]);
   });
 }

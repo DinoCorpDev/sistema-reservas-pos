@@ -72,8 +72,10 @@ function markSpot(x: number, width: number): string {
   return small ? '-top-3.5 -right-3' : '-top-3.5 right-0';
 }
 
-function Screenshot({ lang, id }: { lang: HelpLanguage; id: ShotId }) {
+function Screenshot({ lang, id, spot }: { lang: HelpLanguage; id: ShotId; spot?: string }) {
   const shot = SHOTS[lang][id];
+  const only = spot ? shot.spots?.[spot] : undefined;
+  if (spot && !only) throw new Error(`${id} (${lang}) has no place called ${spot}`);
   const phone = shot.width < 500 && shot.height > shot.width * 1.5;
   return (
     <div
@@ -97,7 +99,7 @@ function Screenshot({ lang, id }: { lang: HelpLanguage; id: ShotId }) {
           decoding="async"
           className={cn('block h-auto w-full', phone ? 'rounded-[1.3rem]' : 'rounded-lg')}
         />
-        {shot.marks.map(([x = 0, y = 0, width = 0, height = 0], index) => (
+        {(only ? [only] : shot.marks).map(([x = 0, y = 0, width = 0, height = 0], index) => (
           <span
             key={index}
             data-testid="guide-mark"
@@ -142,7 +144,8 @@ function Picture({
       className={cn(
         'flex break-inside-avoid flex-col overflow-hidden rounded-2xl border bg-card shadow-card',
         wide && 'sm:col-span-2',
-        width > 1000 && 'lg:col-span-3',
+        // The one that only shows where the menu is stays smaller.
+        width > 1000 && !picture.spot && picture.shot !== 'front' && 'lg:col-span-3',
       )}
       data-testid="guide-picture"
     >
@@ -152,7 +155,7 @@ function Picture({
           picture.shot && 'px-4 py-5',
         )}
       >
-        {picture.shot ? <Screenshot lang={lang} id={picture.shot} /> : null}
+        {picture.shot ? <Screenshot lang={lang} id={picture.shot} spot={picture.spot} /> : null}
         {/* On a phone the picture of a whole page is too small: it opens on its own to zoom in. */}
         {wide ? (
           <a
@@ -218,7 +221,7 @@ function Step({
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {pictures.pictures.map((picture, index) => (
           <Picture
-            key={`${picture.shot ?? picture.drawing}`}
+            key={`${picture.shot ?? picture.drawing} ${picture.spot ?? ''}`}
             picture={picture}
             lang={lang}
             letter={String.fromCharCode(65 + index)}

@@ -792,13 +792,25 @@ Juan lo pidió (28 dic 2026): quienes recibieron la guía (DEC-060) la entendía
 
 Juan lo pidió (28 dic 2026): el cliente seguía sin entender la guía en imágenes (DEC-062). Tenía los 18 pasos y 74 imágenes en una sola página y mezclaba montar el restaurante con usarlo cada día.
 
-- **`/help/{de,es}/setup` empieza con una pregunta:** «¿Qué quiere hacer?», con tres dibujos: trabajar hoy, tengo un problema y preparar el restaurante. El enlace que ya se compartió es el mismo.
-- **Cada recorrido es una sola tarea** (24 en total) y cada pantalla, una sola cosa: una frase corta, una imagen de cerca y «Siguiente». Todo queda oscuro menos el botón que hay que tocar, con una mano que lo señala. Tocar ese botón en la imagen también avanza, así que se practica.
+- **`/help/{de,es}/setup` empieza con una pregunta:** «¿Qué quiere hacer?», con tres dibujos: trabajar hoy, tengo un problema y preparar el restaurante (DEC-064 agrega un cuarto). El enlace que ya se compartió es el mismo.
+- **Cada recorrido es una sola tarea** (24 en total; 48 desde DEC-064) y cada pantalla, una sola cosa: una frase corta, una imagen de cerca y «Siguiente». Todo queda oscuro menos el botón que hay que tocar, con una mano que lo señala. Tocar ese botón en la imagen también avanza, así que se practica.
 - **Cada toque tiene su imagen**, también abrir el menú o tocar «Nueva mesa», que antes solo se decían en el texto.
 - **Cada recorrido tiene su propio enlace** (`/help/de/setup/order`): a un mesero se le manda solo el suyo.
 - **«Leer en voz alta»** usa la voz del propio aparato, sin servicios externos. Un visto bueno, guardado en el aparato, marca lo ya visto.
 - **La guía de DEC-062 no se pierde:** está en `/help/{de,es}/setup/all`, enlazada desde el inicio, y en la consola. Es la que se imprime.
 - **Son las mismas capturas:** `guide:shots` toma ahora también los toques que faltaban. Las frases están en `apps/web/src/help/easy-guide.ts`; si nombran algo que la captura no tiene, la página falla y lo detecta `e2e/help.spec.ts`, que recorre todas las pantallas en los dos idiomas.
+
+## DEC-064 · La guía muestra cómo llegar a cada sección
+
+Juan lo pidió (30 dic 2026): quien usa la guía entendía qué hacer en cada sección, pero no cómo llegar a ella. Las imágenes empezaban ya dentro de «Áreas y mesas» o de «Personal». Pidió hacerlo para todo.
+
+- **Cada tarea empieza por el camino:** la portada de Zitas, el inicio de sesión si lo pide, la pantalla entera con el menú a la izquierda, la entrada del menú de cerca y «Ya llegó», con la pantalla de destino. Una etiqueta dice en qué parte se está: «Cómo llegar» o «Qué hacer». En la caja y la cocina, el camino es la portada en el celular y el PIN.
+- **Quien ya está ahí se lo salta** con «Ya estoy ahí». «Abrir esta página» abre la sección de verdad en otra pestaña.
+- **Las pantallas enteras llevan arriba la barra del navegador** con la dirección real, para distinguirlas de los detalles de cerca.
+- **Cuarto dibujo, «¿Dónde está cada cosa?»:** las 22 entradas del menú del backoffice, con sus mismos nombres, íconos y grupos. Cada una muestra el camino y para qué sirve, y enlaza con la tarea que la explica, si la hay.
+- **Dos tareas nuevas:** «Conocer el menú» (también desde un celular, con las tres rayas) y «Poner su logo y sus colores».
+- **La guía completa** (`/setup/all` y la consola) abre cada paso del backoffice con la misma imagen del menú.
+- Los caminos están en `apps/web/src/help/easy-places.ts`. `e2e/help.spec.ts` compara esa lista con el menú real: **una sección nueva del backoffice sin su camino hace fallar la prueba.**
 
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 

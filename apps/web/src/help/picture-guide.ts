@@ -1,4 +1,5 @@
 import type { DrawingId } from './drawings';
+import type { PlaceKey } from './easy-places';
 import type { HelpLanguage } from './manuals';
 import type SHOTS from './shots.es.json';
 
@@ -11,7 +12,13 @@ export type ShotId = keyof typeof SHOTS;
 export type InBoth = Record<HelpLanguage, string>;
 
 export type GuidePicture = { text: InBoth } & (
-  { shot: ShotId; drawing?: undefined } | { drawing: DrawingId; shot?: undefined }
+  | {
+      shot: ShotId;
+      /** Only this place of the screenshot, by its name, as [1] (DEC-064). */
+      spot?: string;
+      drawing?: undefined;
+    }
+  | { drawing: DrawingId; shot?: undefined; spot?: undefined }
 );
 
 export interface PictureStep {
@@ -129,6 +136,22 @@ export const CONSOLE_PICTURES: PictureStep = {
   ],
 };
 
+/** The entry of the menu that a step starts from, on the whole screen of the backoffice. */
+const inMenu = (spot: PlaceKey, es: string, de: string, down = false): GuidePicture => ({
+  shot: down ? 'office-down' : 'office',
+  spot,
+  text: down
+    ? {
+        es: `Cómo llegar: en el computador, baje en el menú de la izquierda y toque [1] «${es}».`,
+        de: `So kommen Sie hin: am Computer im Menü links nach unten scrollen und auf [1] «${de}» tippen.`,
+      }
+    : {
+        es: `Cómo llegar: en el computador, en el menú de la izquierda, toque [1] «${es}».`,
+        de: `So kommen Sie hin: am Computer im Menü links auf [1] «${de}» tippen.`,
+      },
+});
+const DEVICES = inMenu('devices', 'Dispositivos y estaciones', 'Geräte & Stationen');
+
 /** Steps 1 to 18, in the order of the written guide. */
 export const SETUP_PICTURES: PictureStep[] = [
   {
@@ -178,10 +201,17 @@ export const SETUP_PICTURES: PictureStep[] = [
     },
     pictures: [
       {
+        shot: 'front',
+        text: {
+          es: 'En el computador, abra la dirección que le dieron y toque [1] «Backoffice».',
+          de: 'Am Computer die Adresse öffnen, die Sie erhalten haben, und auf [1] «Backoffice» tippen.',
+        },
+      },
+      {
         shot: 'login',
         text: {
-          es: 'En el computador, abra la dirección que le dieron. Escriba [1] su correo y [2] la contraseña temporal. Toque [3].',
-          de: 'Am Computer die Adresse öffnen, die Sie erhalten haben. [1] E-Mail und [2] vorläufiges Passwort eingeben, dann [3].',
+          es: 'Escriba [1] su correo y [2] la contraseña temporal. Toque [3].',
+          de: '[1] E-Mail und [2] vorläufiges Passwort eingeben, dann [3].',
         },
       },
       {
@@ -206,6 +236,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Auf dem Beleg stehen die richtigen Angaben.',
     },
     pictures: [
+      inMenu('location', 'Sede', 'Standort'),
       {
         shot: 'location',
         text: {
@@ -228,6 +259,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Die Kasse zeigt Ihre Tische so, wie sie im Lokal stehen.',
     },
     pictures: [
+      inMenu('floor', 'Áreas y mesas', 'Bereiche & Tische'),
       {
         shot: 'area',
         text: {
@@ -257,6 +289,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Das System weiss, wohin die Bestellungen gehen.',
     },
     pictures: [
+      DEVICES,
       {
         shot: 'station',
         text: {
@@ -272,6 +305,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Ihre Gerichte sind an der Kasse, mit Preis.',
     },
     pictures: [
+      inMenu('categories', 'Categorías', 'Kategorien'),
       {
         shot: 'category',
         text: {
@@ -279,6 +313,7 @@ export const SETUP_PICTURES: PictureStep[] = [
           de: 'Zuerst die Gruppen: «Kategorien» → «Neue Kategorie». [1] «Hauptgerichte» eingeben und [2] speichern. Dann Vorspeisen, Desserts, Getränke …',
         },
       },
+      inMenu('products', 'Carta', 'Speisekarte'),
       {
         shot: 'dish',
         text: {
@@ -319,6 +354,7 @@ export const SETUP_PICTURES: PictureStep[] = [
           de: 'Jede Person meldet sich mit ihrem eigenen PIN an. Der PIN wird nie weitergegeben.',
         },
       },
+      inMenu('users', 'Personal', 'Mitarbeitende'),
       {
         shot: 'person',
         text: {
@@ -341,6 +377,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Kasse und Küche stehen in der Liste, bereit zum Koppeln.',
     },
     pictures: [
+      DEVICES,
       {
         shot: 'device-till',
         text: {
@@ -363,6 +400,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Das Handy oder Tablet ist jetzt die Kasse (oder die Küche).',
     },
     pictures: [
+      DEVICES,
       {
         shot: 'devices',
         text: {
@@ -427,6 +465,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Das Team hat ohne Risiko geübt: Nichts davon zählt.',
     },
     pictures: [
+      inMenu('plan', 'Mi plan', 'Mein Plan', true),
       {
         shot: 'practice',
         text: {
@@ -456,6 +495,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Kasse, Küche und Service sind verbunden.',
     },
     pictures: [
+      DEVICES,
       {
         shot: 'devices',
         text: {
@@ -499,6 +539,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Das Restaurant ist im System offen.',
     },
     pictures: [
+      inMenu('overview', 'Resumen', 'Übersicht'),
       {
         shot: 'activate',
         text: {
@@ -514,6 +555,13 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Die Kasse ist offen und bereit.',
     },
     pictures: [
+      {
+        shot: 'front-phone',
+        text: {
+          es: 'Cómo llegar: en el celular o la tablet, abra Zitas. En la caja, toque [1]; en la cocina, [2].',
+          de: 'So kommen Sie hin: am Handy oder Tablet Zitas öffnen. An der Kasse auf [1] tippen, in der Küche auf [2].',
+        },
+      },
       {
         shot: 'pin',
         text: {
@@ -637,6 +685,13 @@ export const SETUP_PICTURES: PictureStep[] = [
     goal: { es: 'El día queda cerrado y cuadrado.', de: 'Der Tag ist abgeschlossen und stimmt.' },
     pictures: [
       {
+        shot: 'nav-cash',
+        text: {
+          es: 'Cómo llegar: en la caja, toque [1] «Caja», abajo.',
+          de: 'So kommen Sie hin: an der Kasse unten auf [1] «Kasse» tippen.',
+        },
+      },
+      {
         shot: 'close-shift',
         text: {
           es: 'Con todas las mesas cobradas, vaya a «Caja» y toque [1] «Cerrar turno».',
@@ -743,6 +798,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Sie kennen Ihren Umsatz und die Zahlen für die Treuhand.',
     },
     pictures: [
+      inMenu('reports', 'Reportes', 'Berichte'),
       {
         shot: 'reports',
         text: {
@@ -758,6 +814,7 @@ export const SETUP_PICTURES: PictureStep[] = [
       de: 'Sie lösen das Alltägliche ohne Anruf.',
     },
     pictures: [
+      inMenu('products', 'Carta', 'Speisekarte'),
       {
         shot: 'sold-out',
         text: {
@@ -765,6 +822,7 @@ export const SETUP_PICTURES: PictureStep[] = [
           de: 'Ein Gericht ist aus? In der «Speisekarte» in seiner Zeile auf [1] «Verfügbar» tippen und wählen, bis wann.',
         },
       },
+      DEVICES,
       {
         shot: 'deactivate',
         text: {
@@ -772,6 +830,7 @@ export const SETUP_PICTURES: PictureStep[] = [
           de: 'Ein Handy ist weg? Unter «Geräte & Stationen» in seiner Zeile auf das Ausschalt-Symbol [1] tippen. Es funktioniert sofort nicht mehr.',
         },
       },
+      inMenu('supportAccess', 'Acceso de soporte', 'Support-Zugang', true),
       {
         shot: 'support-access',
         text: {
