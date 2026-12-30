@@ -210,7 +210,7 @@ logs web | jq -r 'select(.status >= 500) | .route' | sort | uniq -c | sort -rn
    - En «Mi plan» → «Modo práctica» (o con el ícono del birrete en `/support`) se crea una copia del restaurante con los mismos PIN.
    - El personal practica en aparatos vinculados a esa copia, que muestran la franja naranja «Übungsmodus», y sus recibos dicen «ÜBUNG — KEIN GÜLTIGER BELEG».
    - Para empezar de nuevo, se copia otra vez.
-6. **Manuales.** `https://DOMAIN/help/de` (alemán) y `/help/es` (español), uno por rol. Se abren desde el botón «?» de la caja y la cocina, y desde «Hilfe» en el backoffice. Se pueden imprimir.
+6. **Manuales.** `https://DOMAIN/help/de` (alemán) y `/help/es` (español), uno por rol. Se abren desde el botón «?» de la caja y la cocina, con las tareas de ese puesto en imágenes encima del texto. Se pueden imprimir. En el backoffice, «Hilfe» muestra esas mismas tareas por puesto: backoffice, caja, servicio y cocina (DEC-065).
 
 ### Alta remota, sin visita (restaurante pequeño sin hub ni impresora, DEC-059)
 

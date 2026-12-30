@@ -149,7 +149,7 @@
     "title": "Einrichtung",
     "subtitle": "Was noch fehlt, bevor der Standort arbeiten kann.",
     "progress": "{done} von {total} erledigt",
-    "guide": "Anleitung «Schritt für Schritt» öffnen",
+    "guide": "Hilfe in Bildern öffnen",
     "complete": "Alles bereit. Sie können den Betrieb aktivieren.",
     "activate": "Betrieb aktivieren",
     "activated": "Betrieb aktiv seit {date}",
@@ -338,7 +338,7 @@
     "account": "Ihr Benutzer: Name, Passwort und Sprache der Oberfläche.",
     "reports": "Umsatz, MWST, Trinkgeld, Stornos und Zeiten eines Zeitraums, dazu die Exporte für Buchhaltung, Treuhand und Archiv.",
     "plan": "Plan, Add-ons, Nutzung und Monatspreis Ihres Restaurants.",
-    "help": "Kurzanleitungen für jede Rolle, zum Lesen oder Drucken.",
+    "help": "Schritt für Schritt in Bildern: Backoffice, Kasse, Service und Küche.",
     "inventory": "Rohwaren, Bestand und Meldungen, was knapp wird.",
     "recipes": "Wie viel jedes Gericht von jeder Rohware braucht.",
     "time": "Wer wann ein- und ausgestempelt hat, Stunden pro Person und Export für die Lohnabrechnung.",
@@ -392,5 +392,11 @@
     "warnBackground": "Der Hintergrund ist dunkel: Wählen Sie für das helle Design einen hellen Ton.",
     "warnChrome": "Die dunkle Farbe ist hell: Leisten und dunkles Design hätten zu wenig Kontrast.",
     "noPermission": "Nur wer den Standort verwaltet, kann die Marke ändern."
+  },
+  "helpCenter": {
+    "description": "Wo brauchen Sie Hilfe? Wählen Sie ein Bild: Die Anleitung zeigt jeden Schritt einzeln.",
+    "language": "Sprache der Anleitung",
+    "back": "Zurück",
+    "manual": "Kurzanleitung lesen oder drucken"
   }
 }

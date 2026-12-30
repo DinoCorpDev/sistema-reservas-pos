@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EASY_TOPICS, findLesson } from '@/help/easy-guide';
-import { EasyLessonPage, EasyTopicPage } from '@/help/easy-view';
+import { easyPath, EasyLessonPage, EasyTopicPage } from '@/help/easy-view';
 import { HelpShell } from '@/help/help-shell';
 import { HELP_CHROME, isHelpLanguage, MANUALS } from '@/help/manuals';
 import { PictureGuide } from '@/help/picture-sections';
@@ -43,5 +43,13 @@ export default async function SetupGuidePage({ params }: { params: Params }) {
   if (topic) return <EasyTopicPage lang={lang} topic={topic} />;
   const found = findLesson(page);
   if (!found) notFound();
-  return <EasyLessonPage lang={lang} found={found} />;
+  const { lesson, next } = found;
+  return (
+    <EasyLessonPage
+      lang={lang}
+      lesson={lesson}
+      home={easyPath(lang, found.topic.id)}
+      next={next ? { href: easyPath(lang, next.id), lesson: next } : null}
+    />
+  );
 }

@@ -43,7 +43,7 @@ const PLACES = {
   brand: ['Marke', '/backoffice/settings/brand'],
   plan: ['Mein Plan', '/backoffice/plan'],
   account: ['Mein Konto', '/backoffice/account'],
-  help: ['Hilfe', '/help'],
+  help: ['Hilfe', '/backoffice/help'],
 } as const;
 type Place = keyof typeof PLACES;
 /** What a laptop shows of the menu without scrolling it; the rest is further down. */
@@ -233,11 +233,10 @@ for (const lang of ['es', 'de'] as const) {
     ) => {
       await page.setViewportSize(SCREEN);
       const [, path] = PLACES[place];
-      const outside = place === 'help';
-      await page.goto(outside ? `/help/${lang}/owner` : path);
+      await page.goto(path);
       const title = page.getByRole('heading', { level: 1 }).first();
       await expect(title).toBeVisible();
-      if (!outside) await linkOf(page, place).scrollIntoViewIfNeeded();
+      await linkOf(page, place).scrollIntoViewIfNeeded();
       await page.waitForTimeout(500);
       await book.take(page, `at-${place}`, [title], { also: also(page) });
     };
@@ -247,7 +246,16 @@ for (const lang of ['es', 'de'] as const) {
       customers: (page) => ({ main: button(page, w('Neuer Gast')) }),
       brand: (page) => ({ colors: page.getByTestId('brand-own-colors') }),
       plan: (page) => ({ main: button(page, w('Übungsbetrieb erstellen')) }),
-      reports: (page) => ({ main: page.getByRole('main').getByRole('navigation').first() }),
+      reports: (page) => ({
+        main: page.getByRole('main').getByRole('navigation').first(),
+        today: page.getByRole('link', { name: w('Heute', 'reports.period.'), exact: true }),
+        total: page.getByTestId('report-sales-total'),
+      }),
+      time: (page) => ({
+        month: page.getByRole('link', { name: w('Dieser Monat', 'reports.period.'), exact: true }),
+        export: page.getByRole('link', { name: w('CSV exportieren', 'time.') }),
+      }),
+      help: (page) => ({ main: page.getByTestId('job-choices') }),
     };
     // With the day's numbers they say more: these are taken once the day is closed.
     const LATER: Place[] = ['cash', 'reports', 'time', 'audit'];
@@ -628,7 +636,11 @@ for (const lang of ['es', 'de'] as const) {
     const kitchen = await newPage(browser, lang, PHONE);
     await pairWith(kitchen, 'kds', await pairingCodeFor(lang, 'KD1'));
     await unlock(kitchen, GUIDE_PINS.cook);
-    await button(kitchen, w('Einstempeln', 'pos.')).click();
+    const cookIn = button(kitchen, w('Einstempeln', 'pos.'));
+    await expect(cookIn).toBeVisible();
+    await kitchen.waitForTimeout(800);
+    await book.take(kitchen, 'kds-clock-in', [cookIn]);
+    await cookIn.click();
     await expect(kitchen.getByTestId('kds-station')).toHaveText(it.kitchen);
 
     const nav = till.getByRole('navigation', { name: w('Kasse', 'pos.') });
@@ -648,7 +660,15 @@ for (const lang of ['es', 'de'] as const) {
     await book.take(own, 'phone-pin', [
       own.getByRole('group', { name: w('Zifferntastatur') }).last(),
     ]);
-    await own.context().close();
+    // From here on it belongs to the waiter: what a waiter does, seen by a waiter (DEC-065).
+    const typePin = async (page: Page, pin: string) => {
+      const keys = page.getByRole('group', { name: w('Zifferntastatur') }).last();
+      for (const digit of pin) await keys.getByRole('button', { name: digit, exact: true }).click();
+    };
+    await typePin(own, GUIDE_PINS.waiter);
+    await button(own, w('Koppeln', 'pos.pairing.')).click();
+    await expect(own.getByTestId('person-menu')).toBeVisible({ timeout: 60_000 });
+    await button(own, w('Einstempeln', 'pos.')).click();
 
     // ── 14. Selling ───────────────────────────────────────────────────────
     await nav.getByRole('button', { name: w('Tische', 'pos.') }).click();
@@ -761,6 +781,276 @@ for (const lang of ['es', 'de'] as const) {
     await expect(till.getByTestId('receipt-text')).toBeVisible();
     await done.click();
 
+    // ── What the service does besides selling (DEC-065) ───────────────────
+    // On the waiter's phone, table 2: an allergy, a dish that is cancelled and another table.
+    const tabOf = (page: Page, index: number) => page.getByRole('tab').nth(index);
+    /** Away from the bars that stay at the top and at the bottom of a phone. */
+    const toMiddle = (target: Locator) =>
+      target.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    const ownSheet = own.getByRole('dialog');
+    await own.getByTestId('table-2').click();
+    await ownSheet.getByRole('button', { name: w('Öffnen', 'posOrder.'), exact: true }).click();
+    const allergyButton = own.getByTestId('allergy-button');
+    await expect(allergyButton).toBeVisible();
+    await own.waitForTimeout(500);
+    await book.take(own, 'allergy', [allergyButton]);
+    await allergyButton.click();
+    const peanuts = button(own, w('Erdnüsse', 'posOrder.allergens.'));
+    await peanuts.click();
+    await book.take(own, 'allergy-pick', [peanuts]);
+    const saveAllergy = ownSheet.getByRole('button', {
+      name: w('Speichern', 'posOrder.allergy.'),
+      exact: true,
+    });
+    await saveAllergy.scrollIntoViewIfNeeded();
+    await book.take(own, 'allergy-save', [saveAllergy]);
+    await saveAllergy.click();
+    await expect(ownSheet).toBeHidden();
+    const ownDish = async (index: number, item: number) => {
+      const { category: name, dishes } = it.menu[index]!;
+      await button(own, name).click();
+      await own.getByTestId('product').filter({ hasText: dishes[item]!.name }).first().click();
+    };
+    await ownDish(0, 0);
+    await ownDish(0, 3);
+    await ownDish(1, 1);
+    await tabOf(own, 1).click();
+    await expect(own.getByTestId('line')).toHaveCount(3);
+    await button(own, w('Senden', 'posOrder.')).click();
+
+    await expect(ticket).toBeVisible({ timeout: 60_000 });
+    const item = ticket.getByTestId('kds-item').first();
+    await kitchen.waitForTimeout(500);
+    await book.take(kitchen, 'kds-allergy', [ticket.getByTestId('kds-allergy')]);
+    await book.take(kitchen, 'kds-item', [item]);
+    await item.click();
+    await expect(item).toHaveAttribute('data-status', 'preparing');
+    await book.take(kitchen, 'kds-item-started', [item]);
+
+    const wrong = own.getByTestId('line').nth(2);
+    await own.waitForTimeout(500);
+    await book.take(own, 'line', [wrong], { also: { tab: tabOf(own, 1) } });
+    await wrong.click();
+    const cancelDish = ownSheet.getByRole('button', {
+      name: w('Stornieren', 'posOrder.line.'),
+      exact: true,
+    });
+    await expect(cancelDish).toBeVisible();
+    await book.take(own, 'line-actions', [cancelDish]);
+    await cancelDish.click();
+    const why = ownSheet.getByRole('radio', { name: w('Gast verzichtet', 'posOrder.voidReason.') });
+    await why.click();
+    const confirmVoid = ownSheet.getByRole('button', {
+      name: w('Stornieren', 'posOrder.void.'),
+      exact: true,
+    });
+    await confirmVoid.scrollIntoViewIfNeeded();
+    await book.take(own, 'void-reason', [why, confirmVoid]);
+    await confirmVoid.click();
+    const approve = button(own, w('Freigeben', 'pos.approval.'));
+    await expect(approve).toBeVisible();
+    await typePin(own, GUIDE_PINS.manager);
+    await book.take(own, 'approval', [
+      own.getByRole('group', { name: w('Zifferntastatur') }).last(),
+      approve,
+    ]);
+    await approve.click();
+    await expect(ownSheet).toBeHidden();
+
+    const storno = kitchen.getByTestId('kds-storno');
+    await expect(storno).toBeVisible({ timeout: 60_000 });
+    const seenIt = storno.getByRole('button', { name: w('Gesehen', 'kds.') });
+    await book.take(kitchen, 'kds-storno', [storno, seenIt]);
+    await seenIt.click();
+    await ready.click();
+    await expect(kitchen.getByTestId('kds-ticket')).toHaveCount(0);
+    const doneTab = kitchen.getByRole('tab', { name: w('Erledigt', 'kds.tabs.') });
+    await book.take(kitchen, 'kds-done', [doneTab]);
+    await doneTab.click();
+    const recall = kitchen
+      .getByRole('button', { name: w('Zurückholen', 'kds.'), exact: true })
+      .first();
+    await expect(recall).toBeVisible();
+    await book.take(kitchen, 'kds-recall', [recall]);
+    await recall.click();
+    await kitchen.getByRole('tab').first().click();
+    await expect(ticket).toBeVisible();
+    await ready.click();
+    await expect(kitchen.getByTestId('kds-ticket')).toHaveCount(0);
+
+    const ownMore = button(own, w('Mehr', 'posOrder.actions.'));
+    await book.take(own, 'more', [ownMore]);
+    await ownMore.click();
+    const move = ownSheet.getByRole('button', { name: w('Tisch wechseln', 'posOrder.more.') });
+    const discount = ownSheet.getByRole('button', {
+      name: w('Rabatt auf Bestellung', 'posOrder.more.'),
+    });
+    await expect(move).toBeVisible();
+    await book.take(own, 'more-menu', [], { also: { move, discount } });
+    await move.click();
+    const newTable = ownSheet.getByRole('button', {
+      name: w('Tisch {label}', 'posOrder.common.').replace('{label}', '4'),
+      exact: true,
+    });
+    await book.take(own, 'move-table', [newTable]);
+    await newTable.click();
+    await expect(ownSheet).toBeHidden();
+    await ownMore.click();
+    await discount.click();
+    const promotion = ownSheet.getByRole('button', {
+      name: new RegExp(w('Aktion', 'posOrder.discountReason.')),
+    });
+    await expect(promotion.first()).toBeVisible();
+    await book.take(own, 'discount-form', [promotion.first()]);
+    await promotion.first().click();
+    await expect(ownSheet).toBeHidden();
+    const ownServed = button(own, w('Serviert', 'posOrder.actions.'));
+    await expect(ownServed).toBeEnabled({ timeout: 60_000 });
+    await ownServed.click();
+    await expect(own.getByTestId('sync-pending')).toHaveAttribute('data-pending', '0', {
+      timeout: 60_000,
+    });
+
+    // At the till: the same table pays in three parts.
+    await nav.getByRole('button', { name: w('Tische', 'pos.') }).click();
+    const fourth = till.getByTestId('table-4');
+    await till.waitForTimeout(1500);
+    await fourth.click();
+    await expect(pay).toBeEnabled({ timeout: 60_000 });
+    await pay.click();
+    const equal = button(till, w('Gleich teilen', 'posPayment.split.equal')).first();
+    const byItems = button(till, w('Nach Positionen', 'posPayment.split.'));
+    await toMiddle(equal);
+    await book.take(till, 'split', [equal, byItems]);
+    await byItems.click();
+    const first = sheet.locator('button[aria-pressed]').first();
+    await first.click();
+    await book.take(till, 'split-items', [
+      first,
+      sheet.getByRole('button', { name: w('Separat kassieren', 'posPayment.split.') }),
+    ]);
+    await till.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await equal.click();
+    const three = sheet.getByRole('button', { name: '3', exact: true });
+    await three.click();
+    const applySplit = sheet.getByRole('button', { name: w('Übernehmen', 'posPayment.split.') });
+    await book.take(till, 'split-parts', [applySplit], { also: { three } });
+    await applySplit.click();
+    const current = till
+      .getByTestId('payment-split')
+      .getByText(w('Jetzt', 'posPayment.split.'), { exact: true })
+      .locator('xpath=ancestor::li[1]');
+    await expect(current).toBeVisible();
+    await toMiddle(current);
+    await book.take(till, 'split-now', [current]);
+    const goOnPaying = button(till, w('Weiter kassieren', 'posPayment.receipt.'));
+    for (const part of [1, 2, 3]) {
+      await card.click();
+      if (part === 1) {
+        await card.evaluate((element) => {
+          element.style.scrollMarginTop = '72px';
+          element.scrollIntoView({ block: 'start' });
+        });
+        await book.take(till, 'split-pay', [card.locator('xpath=..'), confirm]);
+      }
+      await confirm.click();
+      await expect(till.getByTestId('receipt-text')).toBeVisible();
+      if (part === 1) {
+        await toMiddle(goOnPaying);
+        await book.take(till, 'split-next', [goOnPaying]);
+      }
+      if (part < 3) await goOnPaying.click();
+    }
+    await done.click();
+
+    // To take away.
+    const toGo = nav.getByRole('button', { name: w('Take-away', 'pos.') });
+    await book.take(till, 'nav-takeaway', [toGo]);
+    await toGo.click();
+    const newOrder = button(till, w('Neue Bestellung', 'pos.counter.'));
+    await expect(newOrder).toBeVisible();
+    await book.take(till, 'takeaway-new', [newOrder]);
+    await newOrder.click();
+    await category(0).click();
+    await product(0, 1).click();
+    await product(0, 2).click();
+    await till.waitForTimeout(300);
+    await book.take(till, 'takeaway-add', [product(0, 1), tabOf(till, 1)]);
+    await tabOf(till, 1).click();
+    await expect(till.getByTestId('line')).toHaveCount(2);
+    await book.take(till, 'takeaway-send', [send]);
+    await send.click();
+    await expect(ticket).toBeVisible({ timeout: 60_000 });
+    await ready.click();
+    const handedOver = button(till, w('Ausgegeben', 'posOrder.actions.'));
+    await expect(handedOver).toBeEnabled();
+    await till.waitForTimeout(1500);
+    await book.take(till, 'takeaway-out', [handedOver]);
+    await handedOver.click();
+    await till.waitForTimeout(500);
+    await book.take(till, 'takeaway-pay', [pay]);
+    await pay.click();
+    await cash.click();
+    await button(till, w('Passend', 'posPayment.')).click();
+    await confirm.click();
+    await expect(till.getByTestId('receipt-text')).toBeVisible();
+    await done.click();
+
+    // Money that goes out of the till, and an order that was already closed.
+    await till.getByTestId('nav-cash').click();
+    const movement = button(till, w('Bewegung', 'posCash.'));
+    await movement.scrollIntoViewIfNeeded();
+    await book.take(till, 'movement', [movement]);
+    await movement.click();
+    const expense = sheet.getByText(w('Ausgabe', 'posCash.movement.'), { exact: true });
+    await expense.click();
+    await sheet.locator('#movement-amount').fill('20');
+    await sheet.locator('#movement-reason').fill(lang === 'es' ? 'Pan' : 'Brot');
+    const record = sheet.getByRole('button', { name: w('Erfassen', 'posCash.movement.') });
+    await book.take(
+      till,
+      'movement-form',
+      [sheet.locator('#movement-amount'), sheet.locator('#movement-reason'), record],
+      { also: { expense } },
+    );
+    await record.click();
+    await expect(sheet).toBeHidden();
+    const toOrders = nav.getByRole('button', { name: w('Bestellungen', 'pos.') });
+    await book.take(till, 'nav-orders', [toOrders]);
+    await toOrders.click();
+    const closedToday = till.getByRole('tab', { name: w('Heute abgeschlossen', 'posOrder.') });
+    await closedToday.click();
+    const closedOrder = till.getByTestId('closed-order-row').first();
+    await expect(closedOrder).toBeVisible();
+    await book.take(till, 'orders-closed', [closedToday, closedOrder]);
+    await closedOrder.click();
+    const closedPanel = till.getByTestId('closed-order-panel');
+    const refund = closedPanel.getByRole('button', { name: w('Rückerstatten', 'posPayment.') });
+    const copy = closedPanel.getByRole('button', { name: w('Kopie drucken', 'posPayment.') });
+    await expect(refund).toBeVisible();
+    await toMiddle(refund);
+    await book.take(till, 'closed-order', [refund, copy]);
+    await refund.click();
+    const amountBack = sheet.locator('#refund-amount');
+    const complaint = sheet.getByRole('button', { name: w('Reklamation', 'posPayment.refund.') });
+    await complaint.click();
+    const confirmRefund = sheet.getByRole('button', {
+      name: w('Rückerstatten', 'posPayment.refund.confirm'),
+      exact: true,
+    });
+    await confirmRefund.scrollIntoViewIfNeeded();
+    await book.take(till, 'refund-form', [complaint, confirmRefund], {
+      also: { amount: amountBack },
+    });
+    await till.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await copy.click();
+    await expect(till.getByTestId('receipt-text')).toBeVisible();
+    await book.take(till, 'receipt-copy', [button(till, w('Drucken', 'posPayment.receipt.'))]);
+    await done.click();
+    await own.context().close();
+
     // ── 16. Without internet: the yellow cloud ────────────────────────────
     await nav.getByRole('button', { name: w('Tische', 'pos.') }).click();
     await till.context().setOffline(true);
@@ -829,6 +1119,10 @@ for (const lang of ['es', 'de'] as const) {
     await till.getByTestId('person-menu').click();
     const clockOut = till.getByRole('menuitem', { name: w('Ausstempeln', 'pos.') });
     await book.take(till, 'clock-out', [till.getByTestId('person-menu'), clockOut]);
+    await clockOut.click();
+    const lockTill = sheet.getByRole('button', { name: w('Ausstempeln und sperren', 'pos.') });
+    await expect(lockTill).toBeVisible();
+    await book.take(till, 'clock-out-confirm', [lockTill]);
     await till.keyboard.press('Escape');
 
     // ── 17 and 18. Numbers and changes, in the backoffice ─────────────────
@@ -856,6 +1150,137 @@ for (const lang of ['es', 'de'] as const) {
     await expect(untilTomorrow).toBeVisible();
     await book.take(office, 'sold-out-until', [untilTomorrow]);
     await office.keyboard.press('Escape');
+
+    // Changes of every week (DEC-065): a price, the extras of a dish, a PIN, someone who leaves.
+    const dishRow = office.getByRole('link', { name: dish.name, exact: true }).first();
+    await book.take(office, 'dish-row', [dishRow], {
+      around: office.getByRole('main'),
+      margin: 0,
+      tall: 560,
+    });
+    await office.setViewportSize(DESK);
+    await dishRow.click();
+    const price = office.locator('#basics-price');
+    await price.fill('24.00');
+    await price.blur();
+    await book.take(office, 'dish-price', [price], {
+      around: office.locator('form').filter({ has: price }),
+      tall: 620,
+    });
+    const savePrice = office
+      .locator('form')
+      .filter({ has: price })
+      .getByRole('button', { name: w('Speichern', 'common.'), exact: true });
+    await book.take(office, 'dish-price-save', [savePrice], {
+      around: savePrice.locator('xpath=..'),
+      margin: [140, 16],
+    });
+    const dishPage = office.url();
+
+    await office.goto('/backoffice/catalog/modifiers');
+    await button(office, w('Neue Gruppe', 'modifiers.')).click();
+    const groupName = officeDialog.locator('#group-name');
+    await groupName.fill(it.extras.group);
+    await book.take(office, 'extras-group', [groupName, create], { around: officeDialog });
+    await create.click();
+    await expect(office).toHaveURL(/\/modifiers\/[0-9a-f-]{36}/);
+    const addOption = button(office, w('Option hinzufügen', 'modifiers.'));
+    const options = office.locator('form').filter({ has: addOption });
+    await book.take(office, 'extras-add', [addOption], { around: options });
+    await addOption.click();
+    const optionName = options.locator('input[id^="option-"][id$="-name"]').first();
+    const optionPrice = options.locator('input[id^="option-"][id$="-price"]').first();
+    await optionName.fill(it.extras.option);
+    await optionPrice.fill('2.00');
+    await optionPrice.blur();
+    const saveOptions = options.getByRole('button', {
+      name: w('Speichern', 'common.'),
+      exact: true,
+    });
+    await book.take(office, 'extras-option', [optionName, optionPrice, saveOptions], {
+      around: options,
+    });
+    await saveOptions.click();
+    await expect(
+      office.getByText(w('Gespeichert', 'common.'), { exact: true }).first(),
+    ).toBeVisible();
+    await office.goto(dishPage);
+    const extrasTab = tab(w('Zusatzoptionen', 'productEditor.'));
+    await extrasTab.click();
+    await extrasTab.evaluate((element) =>
+      element.scrollIntoView({ inline: 'center', block: 'nearest' }),
+    );
+    const chooseGroup = panel.getByRole('combobox', { name: w('Gruppe hinzufügen') });
+    const editor = { around: [office.getByRole('tablist').first(), panel], margin: 12 };
+    await book.take(office, 'dish-extras-tab', [extrasTab], {
+      ...editor,
+      also: { choose: chooseGroup },
+    });
+    await chooseGroup.click();
+    await office.getByRole('option', { name: new RegExp(it.extras.group) }).click();
+    await book.take(
+      office,
+      'dish-extras',
+      [panel.getByRole('button', { name: w('Speichern', 'common.'), exact: true }).first()],
+      editor,
+    );
+
+    await office.goto('/backoffice/floor');
+    await pageButton(
+      'plan-link',
+      office.getByRole('link', { name: w('Tischplan', 'floor.') }).first(),
+      580,
+    );
+    await office.setViewportSize(WIDE);
+    await office.goto('/backoffice/users');
+    const waiterRow = office.getByRole('row').filter({ hasText: it.staff.waiter });
+    const people = { around: waiterRow.locator('xpath=ancestor::table') };
+    const setPin = waiterRow.getByRole('button', { name: w('PIN setzen') });
+    await book.take(office, 'person-pin', [setPin], people);
+    const leave = waiterRow.getByRole('button', { name: w('Person deaktivieren') });
+    await book.take(office, 'person-leaves', [leave], people);
+    await office.setViewportSize(DESK);
+    await setPin.click();
+    await officeDialog.locator('#pin-new').fill('8642');
+    await book.take(
+      office,
+      'pin-form',
+      [
+        officeDialog.locator('#pin-new'),
+        officeDialog.getByRole('button', { name: w('PIN setzen'), exact: true }),
+      ],
+      { around: officeDialog },
+    );
+    await office.keyboard.press('Escape');
+    await expect(officeDialog).toBeHidden();
+    await leave.click();
+    const question = office.getByRole('dialog').or(office.getByRole('alertdialog'));
+    await book.take(
+      office,
+      'person-leaves-confirm',
+      [question.getByRole('button', { name: w('Deaktivieren', 'common.') })],
+      { around: question },
+    );
+    await office.keyboard.press('Escape');
+
+    await office.goto('/backoffice/cash');
+    const dayLink = office.getByRole('link', { name: /^Z \d+$/ }).first();
+    await book.take(office, 'day-list', [dayLink], {
+      around: dayLink.locator('xpath=ancestor::table'),
+      margin: [80, 24],
+    });
+    await dayLink.click();
+    const dayTitle = office.getByRole('heading', { level: 1 });
+    await expect(office).toHaveURL(/\/closings\//);
+    await expect(dayTitle).toBeVisible();
+    await office.waitForTimeout(500);
+    await book.take(office, 'day-detail', [dayTitle], {
+      around: office.getByRole('main'),
+      margin: 0,
+      tall: 760,
+      also: { print: office.getByRole('main').getByRole('button').first() },
+    });
+    await office.setViewportSize(WIDE);
     await office.goto('/backoffice/devices?tab=terminals');
     await office.setViewportSize(WIDE);
     const deactivate = row.getByRole('button', { name: w('Gerät deaktivieren') });

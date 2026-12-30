@@ -31,8 +31,6 @@ export interface NavItem {
   icon: LucideIcon;
   /** Shown only with this permission (the page checks it again on the server). */
   permission?: string;
-  /** Opens in a new tab, outside the backoffice (the manuals, RNF-21). */
-  external?: boolean;
 }
 
 /** The sidebar in five labelled groups (DEC-053): the day, the venue, the menu, control, settings. */
@@ -126,7 +124,7 @@ export const SECTIONS: { key: string; items: NavItem[] }[] = [
         permission: 'location.manage',
       },
       { href: '/backoffice/account', key: 'account', icon: UserCogIcon },
-      { href: '/help', key: 'help', icon: CircleHelpIcon, external: true },
+      { href: '/backoffice/help', key: 'help', icon: CircleHelpIcon },
     ],
   },
 ];

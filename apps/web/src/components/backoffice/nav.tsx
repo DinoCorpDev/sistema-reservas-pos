@@ -5,8 +5,7 @@ import { cn } from '@pos/ui/utils';
 import { SECTIONS } from './nav-items';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
-import { helpLanguageOf } from '@/help/manuals';
+import { useTranslations } from 'next-intl';
 
 export function BackofficeNav({
   permissions,
@@ -25,7 +24,6 @@ export function BackofficeNav({
   const th = useTranslations('navHint');
   const ts = useTranslations('navSection');
   const pathname = usePathname();
-  const locale = useLocale();
   const allowed = new Set(permissions);
   const isActive = (href: string) => {
     if (href === '/backoffice') return pathname === href;
@@ -49,13 +47,12 @@ export function BackofficeNav({
               {ts(section)}
             </p>
             <ul className="grid gap-0.5">
-              {visible.map(({ href, key, icon: Icon, external }) => (
+              {visible.map(({ href, key, icon: Icon }) => (
                 <li key={href}>
                   {/* What each section is for, while the team learns the backoffice. */}
                   <Tooltip content={th(key)}>
                     <Link
-                      href={external ? `${href}/${helpLanguageOf(locale)}/owner` : href}
-                      {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+                      href={href}
                       onClick={onNavigate}
                       aria-current={isActive(href) ? 'page' : undefined}
                       className={cn(

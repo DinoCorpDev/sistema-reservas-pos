@@ -149,7 +149,7 @@
     "title": "Configuration",
     "subtitle": "Ce qui manque encore pour que l’établissement puisse fonctionner.",
     "progress": "{done} sur {total} terminés",
-    "guide": "Ouvrir le guide pas à pas",
+    "guide": "Ouvrir l’aide en images",
     "complete": "Tout est prêt. Vous pouvez activer l’exploitation.",
     "activate": "Activer l’exploitation",
     "activated": "Exploitation active depuis le {date}",
@@ -338,7 +338,7 @@
     "account": "Votre utilisateur : nom, mot de passe et langue de l’interface.",
     "reports": "Chiffre d’affaires, TVA, pourboires, annulations et temps d’une période, plus les exports pour la comptabilité, la fiduciaire et l’archive.",
     "plan": "Formule, options, utilisation et prix mensuel de votre restaurant.",
-    "help": "Guides courts pour chaque rôle, à lire ou à imprimer.",
+    "help": "Pas à pas en images : backoffice, caisse, service et cuisine.",
     "inventory": "Matières premières, stock et alertes de ce qui manque bientôt.",
     "recipes": "Combien chaque plat utilise de chaque matière première.",
     "time": "Qui a pointé quand, heures par personne et export pour les salaires.",
@@ -392,5 +392,11 @@
     "warnBackground": "Le fond est sombre : choisissez un ton clair pour le thème clair.",
     "warnChrome": "La couleur foncée est claire : barres et thème sombre manqueront de contraste.",
     "noPermission": "Seule la personne qui gère l’établissement peut modifier la marque."
+  },
+  "helpCenter": {
+    "description": "Pour quoi avez-vous besoin d’aide ? Choisissez une image : le guide montre chaque étape, une par une.",
+    "language": "Langue du guide",
+    "back": "Retour",
+    "manual": "Lire ou imprimer le guide court"
   }
 }

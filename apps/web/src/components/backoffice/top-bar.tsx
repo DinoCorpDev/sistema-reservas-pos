@@ -21,14 +21,14 @@ import {
   MenuIcon,
   UserIcon,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { leaveOrganization, logout, setUiLanguage, switchLocation } from '@/app/backoffice/actions';
 import { LanguagePicker } from '@/components/language-picker';
 import { BackofficeNav } from './nav';
 import { ThemeToggle } from '@/components/theme/theme-menu';
-import { helpLanguageOf } from '@/help/manuals';
 
 export function TopBar({
   locations,
@@ -44,7 +44,6 @@ export function TopBar({
   isSupport: boolean;
 }) {
   const t = useTranslations('nav');
-  const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -102,9 +101,9 @@ export function TopBar({
 
       <div className="ml-auto flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild aria-label={t('help')}>
-          <a href={`/help/${helpLanguageOf(locale)}/owner`} target="_blank" rel="noopener">
+          <Link href="/backoffice/help">
             <LifeBuoyIcon />
-          </a>
+          </Link>
         </Button>
         <ThemeToggle />
         <LanguagePicker onChange={setUiLanguage} label={t('language')} />

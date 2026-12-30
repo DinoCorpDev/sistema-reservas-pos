@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DEMO_BACKOFFICE_PASSWORD, DEMO_USERS } from '@pos/db/testing';
 import { expect, type Page, test } from '@playwright/test';
 import { SECTIONS } from '../src/components/backoffice/nav-items';
 import { pairPos, unlockPos } from './pos-helpers';
@@ -28,6 +29,17 @@ test('the till opens the manual of its role, in German and in Spanish', async ({
   ]);
   await expect(manual).toHaveURL(/\/help\/de\/(waiter|manager)$/);
   await expect(manual.getByTestId('manual')).toBeVisible();
+
+  // The lessons in pictures of that job (DEC-065) need the internet, the manual does not.
+  const lessons = manual.getByTestId('job-lessons');
+  await expect(lessons).toBeVisible();
+  await manual.context().setOffline(true);
+  await expect(lessons).toBeHidden();
+  await expect(manual.getByTestId('manual')).toBeVisible();
+  await manual.context().setOffline(false);
+  await expect(lessons).toBeVisible();
+  // Setting up a restaurant has its own guide, which nobody who works here needs (DEC-065).
+  await expect(manual.locator('a[href*="/setup"]')).toHaveCount(0);
 
   await manual.getByRole('link', { name: 'Küche' }).click();
   await expect(manual).toHaveURL(/\/help\/de\/kitchen$/);
@@ -159,22 +171,94 @@ for (const lang of ['de', 'es'] as const) {
   });
 }
 
+/**
+ * The backoffice's own help (DEC-065): the four jobs from the menu, the lessons of one, and a
+ * lesson that starts inside the backoffice, not at the sign-in.
+ */
+test('the backoffice helps with the four jobs', async ({ page }) => {
+  await page.goto('/login');
+  const admin = DEMO_USERS.find((user) => user.email?.startsWith('admin@'))!;
+  await page.locator('#email').fill(admin.email!);
+  await page.locator('#password').fill(DEMO_BACKOFFICE_PASSWORD);
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await expect(page).toHaveURL(/\/backoffice$/);
+
+  await page.locator('aside').getByRole('link', { name: 'Hilfe', exact: true }).click();
+  await expect(page).toHaveURL(/\/backoffice\/help$/);
+  const jobs = page.getByTestId('job-choices').getByRole('link');
+  await expect(jobs).toHaveCount(4);
+  await page.getByRole('link', { name: 'Español' }).click();
+  await expect(jobs).toHaveText([/Backoffice/, /Caja/, /Mesero/, /Cocina/]);
+
+  await jobs.first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Backoffice' })).toBeVisible();
+  // Only what a restaurant that already runs needs: nothing about setting one up.
+  const lessons = page.getByTestId('job-lessons');
+  await expect(lessons.getByRole('link')).toHaveCount(21);
+  await expect(lessons).not.toContainText(/Crear|UID|DINOLABS/);
+  await expect(page.locator('a[href*="/setup"]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Cambiar un precio' }).click();
+  const say = page.getByTestId('easy-say');
+  await expect(say).toContainText('A la izquierda está el menú');
+  await expect(say).not.toContainText('contraseña');
+  await expect(page.locator('aside')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Inicio' }).click();
+  await expect(page).toHaveURL(/\/backoffice\/help\/owner\?lang=es$/);
+  // Every place, and from one of them to the lesson that explains it, all in the backoffice.
+  await page.getByRole('link', { name: '¿Dónde está cada cosa?' }).click();
+  await page.getByRole('link', { name: 'Áreas y mesas', exact: true }).click();
+  await expect(page).toHaveURL(/\/backoffice\/help\/where\/where-floor\?lang=es$/);
+  const next = page.getByRole('button', { name: 'Siguiente' });
+  const done = page.getByTestId('easy-done');
+  while (!(await done.isVisible())) await next.click();
+  await page.getByRole('link', { name: 'Agregar áreas y mesas' }).click();
+  await expect(page).toHaveURL(/\/backoffice\/help\/owner\/tables\?lang=es$/);
+
+  for (const missing of ['kitchen/price', 'owner/till', 'owner/data']) {
+    expect((await page.goto(`/backoffice/help/${missing}`))?.status(), missing).toBe(404);
+  }
+  // The overview of a restaurant that is not open yet sends to this help too.
+  await page.goto('/backoffice');
+  await expect(page.locator('a[href*="/setup"]')).toHaveCount(0);
+});
+
 for (const lang of ['de', 'es']) {
   test(`every lesson of the easy guide opens in ${lang}`, async ({ page, context }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(360_000);
     // A small phone: the long German titles must fit too.
     const phone = { width: 360, height: 640 };
     await page.setViewportSize(phone);
-    const lessons = new Set<string>();
-    for (const topic of ['day', 'problem', 'first', 'where']) {
-      await page.goto(`/help/${lang}/setup/${topic}`);
-      const links = await page
+    const linksOf = async (path: string) => {
+      await page.goto(`/help/${lang}/${path}`);
+      return page
         .getByRole('listitem')
         .getByRole('link')
         .evaluateAll((items) => items.map((item) => item.getAttribute('href')!));
-      links.forEach((link) => lessons.add(link));
+    };
+    const lessons = new Set<string>();
+    for (const topic of ['day', 'problem', 'first', 'where']) {
+      (await linksOf(`setup/${topic}`)).forEach((link) => lessons.add(link));
     }
     expect(lessons.size).toBe(48);
+    // The lists of the four jobs (DEC-065): what they share with the topics opens there too.
+    const idOf = (link: string) => link.split('/').at(-1)!;
+    const known = new Set([...lessons].map(idOf));
+    for (const job of ['owner', 'manager', 'waiter', 'kitchen']) {
+      for (const link of await linksOf(job)) {
+        if (known.has(idOf(link)) || idOf(link) === 'where') {
+          expect((await page.request.get(link)).status(), link).toBe(200);
+        } else {
+          known.add(idOf(link));
+          lessons.add(link);
+        }
+      }
+    }
+    expect(lessons.size).toBe(75);
+    // The way to every place, also from the manual of the backoffice.
+    expect(await linksOf('owner/where')).toHaveLength(22);
+    const place = await page.request.get(`/help/${lang}/owner/where-floor`);
+    expect(place.status()).toBe(200);
 
     const problems: string[] = [];
     const walk = async (page: Page, lesson: string) => {

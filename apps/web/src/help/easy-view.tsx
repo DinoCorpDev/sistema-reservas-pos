@@ -2,15 +2,10 @@ import { cn } from '@pos/ui/utils';
 import { HouseIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { DRAWINGS } from './drawings';
+import { DRAWINGS, type DrawingId } from './drawings';
 import { findNavItem } from '@/components/backoffice/nav-items';
-import {
-  EASY_TOPICS,
-  type EasyLesson,
-  type EasyStep,
-  type EasyTopic,
-  type findLesson,
-} from './easy-guide';
+import { EASY_TOPICS, type EasyLesson, type EasyStep, type EasyTopic } from './easy-guide';
+import { EASY_JOBS, type EasyJob, groupsOfJob, WHERE_TOPIC } from './easy-jobs';
 import { EASY_WORDS } from './easy-words';
 import { EasyPlayer, type EasyView, SeenTick } from './easy-player';
 import { HELP_LANGUAGE_NAMES, HELP_LANGUAGES, type HelpLanguage } from './manuals';
@@ -21,10 +16,8 @@ export const easyPath = (lang: HelpLanguage, page = ''): string =>
   `/help/${lang}/setup${page ? `/${page}` : ''}`;
 
 /** The address of the page on a picture: written out, or that of an entry of the menu. */
-function addressOf(lang: HelpLanguage, page: string): string {
+function addressOf(page: string): string {
   if (page.startsWith('/')) return page;
-  // The menu opens the manuals in the reader's language.
-  if (page === 'help') return `/help/${lang}/owner`;
   const item = findNavItem(page);
   if (!item) throw new Error(`The menu has no entry called ${page}`);
   return item.href;
@@ -73,7 +66,7 @@ export function viewOf(lang: HelpLanguage, step: EasyStep): EasyView | null {
     height: shot.height,
     region,
     // A computer's screen gets the bar of a browser, with the address one sees there.
-    address: step.whole && step.page && width > height ? addressOf(lang, step.page) : null,
+    address: step.whole && step.page && width > height ? addressOf(step.page) : null,
     spot: mark
       ? {
           x: ((spot.x - region.x) / width) * 100,
@@ -144,6 +137,38 @@ const TILE_DRAWING =
 const TILE_WORDS =
   'transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground group-active:bg-primary group-active:text-primary-foreground';
 
+/** One of a few big choices: its drawing, its name and a hint. */
+function ChoiceTile({
+  lang,
+  href,
+  drawing,
+  title,
+  hint,
+}: {
+  lang: HelpLanguage;
+  href: string;
+  drawing: DrawingId;
+  title: string;
+  hint: string;
+}) {
+  const Drawing = DRAWINGS[drawing];
+  return (
+    <Link href={href} className={cn(TILE, 'flex h-full items-stretch md:flex-col')}>
+      <span className={cn(TILE_DRAWING, 'grid w-2/5 shrink-0 place-items-center md:w-full')}>
+        <Drawing lang={lang} />
+      </span>
+      <span
+        className={cn(TILE_WORDS, 'relative grid flex-1 content-center gap-1 p-4 md:text-center')}
+      >
+        <span className="text-xl leading-tight font-bold sm:text-2xl">{title}</span>
+        <span className="text-muted-foreground transition-colors duration-200 group-hover:text-primary-foreground group-active:text-primary-foreground">
+          {hint}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /** «What do you want to do?»: four drawings. */
 export function EasyHome({ lang }: { lang: HelpLanguage }) {
   const words = EASY_WORDS[lang];
@@ -154,36 +179,17 @@ export function EasyHome({ lang }: { lang: HelpLanguage }) {
         <p className="text-xl text-muted-foreground">{words.choose}</p>
       </div>
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {EASY_TOPICS.map((topic) => {
-          const Drawing = DRAWINGS[topic.drawing];
-          return (
-            <li key={topic.id}>
-              <Link
-                href={easyPath(lang, topic.id)}
-                className={cn(TILE, 'flex h-full items-stretch md:flex-col')}
-              >
-                <span
-                  className={cn(TILE_DRAWING, 'grid w-2/5 shrink-0 place-items-center md:w-full')}
-                >
-                  <Drawing lang={lang} />
-                </span>
-                <span
-                  className={cn(
-                    TILE_WORDS,
-                    'relative grid flex-1 content-center gap-1 p-4 md:text-center',
-                  )}
-                >
-                  <span className="text-xl leading-tight font-bold sm:text-2xl">
-                    {topic.title[lang]}
-                  </span>
-                  <span className="text-muted-foreground transition-colors duration-200 group-hover:text-primary-foreground group-active:text-primary-foreground">
-                    {topic.hint[lang]}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
+        {EASY_TOPICS.map((topic) => (
+          <li key={topic.id}>
+            <ChoiceTile
+              lang={lang}
+              href={easyPath(lang, topic.id)}
+              drawing={topic.drawing}
+              title={topic.title[lang]}
+              hint={topic.hint[lang]}
+            />
+          </li>
+        ))}
       </ul>
       <Link
         href={easyPath(lang, 'all')}
@@ -197,17 +203,19 @@ export function EasyHome({ lang }: { lang: HelpLanguage }) {
 
 function LessonTile({
   lang,
+  href,
   lesson,
-  number,
+  number = null,
 }: {
   lang: HelpLanguage;
-  lesson: EasyLesson;
-  number: number | null;
+  href: string;
+  lesson: Pick<EasyLesson, 'id' | 'title' | 'drawing' | 'icon'>;
+  number?: number | null;
 }) {
   const Drawing = lesson.drawing ? DRAWINGS[lesson.drawing] : null;
   const Icon = lesson.icon ? findNavItem(lesson.icon)?.icon : undefined;
   return (
-    <Link href={easyPath(lang, lesson.id)} className={cn(TILE, 'relative flex h-full flex-col')}>
+    <Link href={href} className={cn(TILE, 'relative flex h-full flex-col')}>
       <span className={cn(TILE_DRAWING, 'grid')}>
         {Drawing ? <Drawing lang={lang} /> : null}
         {/* The very icon the reader will look for in the menu. */}
@@ -250,7 +258,87 @@ function groupsOf(topic: EasyTopic): { title?: EasyLesson['group']; lessons: Eas
   return groups;
 }
 
-/** The lessons of a topic, each with its drawing. */
+function LessonGroup({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-3">
+      {title ? <h2 className="text-xl font-bold">{title}</h2> : null}
+      <ol className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{children}</ol>
+    </section>
+  );
+}
+
+/** The lessons of a topic, each with its drawing; `path` is the address of one. */
+export function TopicLessons({
+  lang,
+  topic,
+  path,
+}: {
+  lang: HelpLanguage;
+  topic: EasyTopic;
+  path: (lesson: string) => string;
+}) {
+  return groupsOf(topic).map(({ title, lessons }) => (
+    <LessonGroup key={title?.es ?? topic.id} title={title?.[lang]}>
+      {lessons.map((lesson, index) => (
+        <li key={lesson.id}>
+          <LessonTile
+            lang={lang}
+            href={path(lesson.id)}
+            lesson={lesson}
+            number={topic.inOrder ? index + 1 : null}
+          />
+        </li>
+      ))}
+    </LessonGroup>
+  ));
+}
+
+/** The lessons of a job (DEC-065); `where` is the address of the list of every place. */
+export function JobLessons({
+  lang,
+  job,
+  path,
+  where,
+}: {
+  lang: HelpLanguage;
+  job: EasyJob;
+  path: (lesson: string) => string;
+  where: string;
+}) {
+  return groupsOfJob(job).map(({ title, entries }) => (
+    <LessonGroup key={title.es} title={title[lang]}>
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <LessonTile
+            lang={lang}
+            href={entry.id === WHERE_TOPIC.id ? where : path(entry.id)}
+            lesson={entry}
+          />
+        </li>
+      ))}
+    </LessonGroup>
+  ));
+}
+
+/** The backoffice, the till, the service and the kitchen: four drawings. */
+export function JobChoices({ lang, path }: { lang: HelpLanguage; path: (job: string) => string }) {
+  return (
+    <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {EASY_JOBS.map((job) => (
+        <li key={job.id}>
+          <ChoiceTile
+            lang={lang}
+            href={path(job.id)}
+            drawing={job.drawing}
+            title={job.title[lang]}
+            hint={job.hint[lang]}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function EasyTopicPage({ lang, topic }: { lang: HelpLanguage; topic: EasyTopic }) {
   const words = EASY_WORDS[lang];
   return (
@@ -261,50 +349,49 @@ export function EasyTopicPage({ lang, topic }: { lang: HelpLanguage; topic: Easy
           {topic.inOrder ? words.inOrder : words.choose}
         </p>
       </div>
-      {groupsOf(topic).map(({ title, lessons }) => (
-        <section key={title?.es ?? topic.id} className="grid gap-3">
-          {title ? <h2 className="text-xl font-bold">{title[lang]}</h2> : null}
-          <ol className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {lessons.map((lesson, index) => (
-              <li key={lesson.id}>
-                <LessonTile lang={lang} lesson={lesson} number={topic.inOrder ? index + 1 : null} />
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <TopicLessons lang={lang} topic={topic} path={(lesson) => easyPath(lang, lesson)} />
     </Shell>
   );
 }
 
+/** A lesson, one tap at a time, on the whole screen. */
 export function EasyLessonPage({
   lang,
-  found: { topic, lesson, next },
+  lesson,
+  home,
+  next,
+  inside = false,
 }: {
   lang: HelpLanguage;
-  found: NonNullable<ReturnType<typeof findLesson>>;
+  lesson: EasyLesson;
+  /** The list it was opened from. */
+  home: string;
+  next: { href: string; lesson: EasyLesson } | null;
+  /** Read in the backoffice: the steps that lead into it are left out. */
+  inside?: boolean;
 }) {
   const Done = DRAWINGS.done;
+  const steps = inside ? lesson.steps.filter((step) => !step.outside) : lesson.steps;
   return (
     <EasyPlayer
       key={lesson.id}
       lang={lang}
       id={lesson.id}
       title={lesson.title[lang]}
-      steps={lesson.steps.map((step) => {
+      steps={steps.map((step) => {
         const Drawing = step.drawing ? DRAWINGS[step.drawing] : null;
         return {
           say: step.say[lang],
           view: viewOf(lang, step),
           drawing: Drawing ? <Drawing lang={lang} /> : null,
           way: step.way ?? false,
-          open: step.open && step.page ? addressOf(lang, step.page) : null,
+          open: step.open && step.page ? addressOf(step.page) : null,
         };
       })}
       done={lesson.done[lang]}
       doneDrawing={<Done lang={lang} />}
-      home={easyPath(lang, topic.id)}
-      next={next ? { href: easyPath(lang, next.id), title: next.title[lang] } : null}
+      home={home}
+      next={next ? { href: next.href, title: next.lesson.title[lang] } : null}
     />
   );
 }

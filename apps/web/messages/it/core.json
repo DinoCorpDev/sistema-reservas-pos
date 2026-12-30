@@ -149,7 +149,7 @@
     "title": "Configurazione",
     "subtitle": "Cosa manca ancora prima che la sede possa operare.",
     "progress": "{done} di {total} completati",
-    "guide": "Apri la guida passo passo",
+    "guide": "Apri la guida con immagini",
     "complete": "Tutto pronto. Può attivare l’esercizio.",
     "activate": "Attiva l’esercizio",
     "activated": "Esercizio attivo dal {date}",
@@ -338,7 +338,7 @@
     "account": "Il tuo utente: nome, password e lingua dell’interfaccia.",
     "reports": "Fatturato, IVA, mance, storni e tempi di un periodo, più le esportazioni per la contabilità, la fiduciaria e l’archivio.",
     "plan": "Piano, add-on, uso e prezzo mensile del vostro ristorante.",
-    "help": "Guide brevi per ogni ruolo, da leggere o stampare.",
+    "help": "Passo dopo passo con immagini: backoffice, cassa, servizio e cucina.",
     "inventory": "Materie prime, scorte e avvisi di ciò che sta finendo.",
     "recipes": "Quanto usa ogni piatto di ogni materia prima.",
     "time": "Chi ha timbrato e quando, ore per persona ed export per gli stipendi.",
@@ -392,5 +392,11 @@
     "warnBackground": "Lo sfondo è scuro: scegliete un tono chiaro per il tema chiaro.",
     "warnChrome": "Il colore scuro è chiaro: barre e tema scuro avranno poco contrasto.",
     "noPermission": "Solo chi gestisce la sede può cambiare il marchio."
+  },
+  "helpCenter": {
+    "description": "Per cosa le serve aiuto? Scelga un’immagine: la guida mostra ogni passo, uno alla volta.",
+    "language": "Lingua della guida",
+    "back": "Indietro",
+    "manual": "Leggere o stampare la guida breve"
   }
 }

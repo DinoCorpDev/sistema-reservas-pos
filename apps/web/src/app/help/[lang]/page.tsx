@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { HelpShell } from '@/help/help-shell';
-import { HELP_CHROME, HELP_ROLES, isHelpLanguage } from '@/help/manuals';
+import { HELP_CHROME, helpTabs, isHelpLanguage } from '@/help/manuals';
 
 export const metadata: Metadata = { title: 'Hilfe' };
 
@@ -16,7 +16,7 @@ export default async function HelpLanguagePage({ params }: { params: Promise<{ l
     <HelpShell lang={lang} role={null}>
       <p className="text-muted-foreground">{chrome.description}</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        {HELP_ROLES.map((role) => (
+        {helpTabs(null).map((role) => (
           <Link key={role} href={`/help/${lang}/${role}`} className="rounded-xl hover:bg-accent">
             <Card className="h-full bg-transparent">
               <CardHeader>

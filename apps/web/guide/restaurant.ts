@@ -27,6 +27,8 @@ export interface GuideRestaurant {
   /** The first category and dish are the ones created on the screens. */
   menu: { category: string; dishes: Dish[] }[];
   staff: { manager: string; waiter: string; cook: string };
+  /** A group of extras and its first option, created on the screens. */
+  extras: { group: string; option: string };
   example: string;
 }
 
@@ -76,6 +78,7 @@ export const RESTAURANTS: Record<GuideLanguage, GuideRestaurant> = {
       },
     ],
     staff: { manager: 'Marco Keller', waiter: 'Lena Frei', cook: 'Jonas Weber' },
+    extras: { group: 'Salsa', option: 'Pimienta' },
     example: 'EJEMPLO',
   },
   de: {
@@ -120,6 +123,7 @@ export const RESTAURANTS: Record<GuideLanguage, GuideRestaurant> = {
       },
     ],
     staff: { manager: 'Marco Keller', waiter: 'Lena Frei', cook: 'Jonas Weber' },
+    extras: { group: 'Sauce', option: 'Pfeffer' },
     example: 'BEISPIEL',
   },
 };

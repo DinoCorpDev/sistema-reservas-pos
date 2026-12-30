@@ -34,6 +34,13 @@ export const helpLanguageOf = (uiLanguage: string): HelpLanguage =>
 export const isHelpLanguage = (value: string): value is HelpLanguage =>
   (HELP_LANGUAGES as readonly string[]).includes(value);
 
+/**
+ * What the help offers: a guide per job. The one to set up a restaurant only shows to whoever opened
+ * its own address, which DINOLABS sends (DEC-065).
+ */
+export const helpTabs = (open: HelpRole | null): HelpRole[] =>
+  HELP_ROLES.filter((role) => role !== 'setup' || open === 'setup');
+
 export const isHelpRole = (value: string): value is HelpRole =>
   (HELP_ROLES as readonly string[]).includes(value);
 
@@ -468,7 +475,7 @@ const DE: Record<HelpRole, Manual> = {
         title: 'Geräte und Personal',
         steps: [
           '«Geräte & Stationen»: Kassen, Handgeräte, Küchenmonitore, Drucker und Stationen (Küche, Bar, Patisserie).',
-          'Ein neues Gerät koppeln: in der Liste auf «Koppeln» tippen und innert 15 Minuten den QR-Code mit dem Handy oder Tablet scannen oder den Code dort eingeben (iPhone und iPad: siehe «Schritt für Schritt», Schritt 9).',
+          'Ein neues Gerät koppeln: in der Liste auf «Koppeln» tippen und innert 15 Minuten den QR-Code mit dem Handy oder Tablet scannen oder den Code dort eingeben (iPhone und iPad: siehe oben «Ein iPhone oder iPad verbinden»).',
           'Ein verlorenes Gerät deaktivieren Sie in der Liste: Es funktioniert sofort nicht mehr.',
           '«Mitarbeitende»: Personen, Rollen und PIN. Wer geht, wird deaktiviert, nicht gelöscht.',
         ],
@@ -867,7 +874,7 @@ const ES: Record<HelpRole, Manual> = {
         title: 'Aparatos y personal',
         steps: [
           '«Dispositivos y estaciones»: cajas, dispositivos móviles, pantallas de cocina, impresoras y estaciones (cocina, bar, pastelería).',
-          'Vincular un aparato nuevo: en la lista toca «Vincular» y, antes de 15 minutos, escanea el QR con el celular o la tablet, o escribe ahí el código (iPhone y iPad: mira «Paso a paso», paso 9).',
+          'Vincular un aparato nuevo: en la lista toca «Vincular» y, antes de 15 minutos, escanea el QR con el celular o la tablet, o escribe ahí el código (iPhone y iPad: mira arriba «Conectar un iPhone o iPad»).',
           'Un aparato perdido se desactiva en la lista: deja de funcionar al instante.',
           '«Personal»: personas, roles y PIN. Quien se va se desactiva, no se borra.',
         ],

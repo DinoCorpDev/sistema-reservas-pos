@@ -21,6 +21,10 @@ export interface EasyStep {
   open?: boolean;
   /** Still on the way to the place where the task is done (DEC-064). */
   way?: boolean;
+  /** Getting into the backoffice: whoever reads the guide there is already in (DEC-065). */
+  outside?: boolean;
+  /** Only for a restaurant that is being set up: the guide of each job leaves it out (DEC-065). */
+  setup?: boolean;
 }
 
 export interface EasyLesson {
@@ -48,20 +52,20 @@ export interface EasyTopic {
   lessons: EasyLesson[];
 }
 
-const tap = (shot: ShotId, spot: number | string, es: string, de: string): EasyStep => ({
+export const tap = (shot: ShotId, spot: number | string, es: string, de: string): EasyStep => ({
   shot,
   tap: spot,
   say: { es, de },
 });
 /** The same, on the whole screen: where on it the thing is. */
-const where = (shot: ShotId, spot: number | string, es: string, de: string): EasyStep => ({
+export const where = (shot: ShotId, spot: number | string, es: string, de: string): EasyStep => ({
   shot,
   tap: spot,
   whole: true,
   say: { es, de },
 });
-const look = (shot: ShotId, es: string, de: string): EasyStep => ({ shot, say: { es, de } });
-const draw = (drawing: DrawingId, es: string, de: string): EasyStep => ({
+export const look = (shot: ShotId, es: string, de: string): EasyStep => ({ shot, say: { es, de } });
+export const draw = (drawing: DrawingId, es: string, de: string): EasyStep => ({
   drawing,
   say: { es, de },
 });
@@ -238,6 +242,12 @@ const DAY: EasyLesson[] = [
         'Beim Gehen: oben auf Ihre Initialen tippen.',
       ),
       tap('clock-out', 2, 'Toque «Terminar mi turno».', 'Auf «Ausstempeln» tippen.'),
+      tap(
+        'clock-out-confirm',
+        1,
+        'Toque «Terminar y bloquear».',
+        'Auf «Ausstempeln und sperren» tippen.',
+      ),
       draw('good-night', 'Deje todo cargando.', 'Alle Geräte ans Ladekabel.'),
     ],
   },
@@ -377,7 +387,7 @@ const FIRST: EasyLesson[] = [
   {
     id: 'menu',
     title: { es: 'Conocer el menú', de: 'Das Menü kennenlernen' },
-    drawing: 'where',
+    drawing: 'menu',
     done: { es: 'Ya sabe dónde está todo.', de: 'Sie wissen jetzt, wo alles ist.' },
     steps: [
       {
@@ -496,11 +506,14 @@ const FIRST: EasyLesson[] = [
       de: 'Wiederholen: Vorspeisen, Desserts, Getränke …',
     },
     steps: [
-      draw(
-        'send-menu',
-        '¿Su carta es larga? Mándela a DINOLABS y sáltese esto.',
-        'Lange Karte? An DINOLABS schicken und das hier überspringen.',
-      ),
+      {
+        ...draw(
+          'send-menu',
+          '¿Su carta es larga? Mándela a DINOLABS y sáltese esto.',
+          'Lange Karte? An DINOLABS schicken und das hier überspringen.',
+        ),
+        setup: true,
+      },
       ...wayTo('categories'),
       tap('new-category', 1, 'Toque «Nueva categoría».', 'Auf «Neue Kategorie» tippen.'),
       tap(

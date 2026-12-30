@@ -149,7 +149,7 @@
     "title": "Setup",
     "subtitle": "What’s still missing before the location can operate.",
     "progress": "{done} of {total} done",
-    "guide": "Open the step-by-step guide",
+    "guide": "Open the help in pictures",
     "complete": "All set. You can activate operation.",
     "activate": "Activate operation",
     "activated": "Operating since {date}",
@@ -338,7 +338,7 @@
     "account": "Your user: name, password and interface language.",
     "reports": "Sales, VAT, tips, voids and times of a period, plus the exports for accounting, the fiduciary and the archive.",
     "plan": "Your restaurant’s plan, add-ons, usage and monthly price.",
-    "help": "Short guides for every role, to read or print.",
+    "help": "Step by step in pictures: back office, till, service and kitchen.",
     "inventory": "Raw materials, stock and alerts for what is running low.",
     "recipes": "How much of each raw material every dish uses.",
     "time": "Who clocked in and out, hours per person and the export for payroll.",
@@ -392,5 +392,11 @@
     "warnBackground": "The background is dark: choose a light tone for the light theme.",
     "warnChrome": "The dark colour is light: bars and the dark theme would lack contrast.",
     "noPermission": "Only whoever manages the location can change the brand."
+  },
+  "helpCenter": {
+    "description": "What do you need help with? Choose a picture: the guide shows every step, one by one.",
+    "language": "Language of the guide",
+    "back": "Back",
+    "manual": "Read or print the short guide"
   }
 }

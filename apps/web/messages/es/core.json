@@ -149,7 +149,7 @@
     "title": "Configuración",
     "subtitle": "Lo que falta para que la sede pueda operar.",
     "progress": "{done} de {total} completados",
-    "guide": "Abrir la guía «Paso a paso»",
+    "guide": "Abrir la ayuda con dibujos",
     "complete": "Todo listo. Ya puede activar la operación.",
     "activate": "Activar operación",
     "activated": "Operación activa desde el {date}",
@@ -338,7 +338,7 @@
     "account": "Tu usuario: nombre, contraseña e idioma de la interfaz.",
     "reports": "Ventas, MWST, propinas, anulaciones y tiempos de un período, más las exportaciones para la contabilidad, la fiduciaria y el archivo.",
     "plan": "Plan, add-ons, uso y precio mensual de su restaurante.",
-    "help": "Manuales cortos para cada rol, para leer o imprimir.",
+    "help": "Paso a paso con dibujos: backoffice, caja, mesero y cocina.",
     "inventory": "Materia prima, stock y alertas de lo que se está acabando.",
     "recipes": "Cuánto gasta cada plato de cada materia prima.",
     "time": "Quién marcó entrada y salida, horas por persona y exportación para la nómina.",
@@ -392,5 +392,11 @@
     "warnBackground": "El fondo es oscuro: elija un tono claro para el tema claro.",
     "warnChrome": "El color oscuro es claro: las barras y el tema oscuro tendrían poco contraste.",
     "noPermission": "Solo quien administra la sede puede cambiar la marca."
+  },
+  "helpCenter": {
+    "description": "¿Con qué necesita ayuda? Elija un dibujo: la guía muestra cada paso, uno por uno.",
+    "language": "Idioma de la guía",
+    "back": "Volver",
+    "manual": "Leer o imprimir el manual corto"
   }
 }

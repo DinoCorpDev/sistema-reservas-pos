@@ -58,6 +58,8 @@ const MESSAGES = { de: messagesOf('de'), es: messagesOf('es') };
  */
 export function wordsIn(lang: GuideLanguage) {
   return (german: string, under = ''): string => {
+    // A whole key names one text, even when another key starts like it.
+    if (MESSAGES.de.get(under) === german) return MESSAGES[lang].get(under) ?? german;
     const found = new Set<string>();
     const keys: string[] = [];
     for (const [key, value] of MESSAGES.de) {

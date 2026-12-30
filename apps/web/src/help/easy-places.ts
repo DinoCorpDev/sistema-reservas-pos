@@ -246,6 +246,15 @@ export const PLACE_GROUPS: { title: InBoth; places: Partial<Record<PlaceKey, Pla
       help: {
         name: { es: 'Ayuda', de: 'Hilfe' },
         what: { es: 'Aquí están las guías.', de: 'Hier sind die Anleitungen.' },
+        then: [
+          {
+            spot: 'main',
+            say: {
+              es: '¿Qué quiere aprender? Toque su dibujo.',
+              de: 'Was möchten Sie lernen? Auf das Bild tippen.',
+            },
+          },
+        ],
       },
     },
   },
@@ -271,6 +280,7 @@ export function wayTo(key: PlaceKey): EasyStep[] {
       whole: true,
       page: '/',
       open: true,
+      outside: true,
       say: {
         es: 'En el computador, abra Zitas y toque «Backoffice».',
         de: 'Am Computer Zitas öffnen und auf «Backoffice» tippen.',
@@ -279,6 +289,7 @@ export function wayTo(key: PlaceKey): EasyStep[] {
     {
       shot: 'login',
       tap: 3,
+      outside: true,
       say: {
         es: '¿Le pide su correo? Entre como siempre.',
         de: 'Fragt es nach der E-Mail? Wie immer anmelden.',

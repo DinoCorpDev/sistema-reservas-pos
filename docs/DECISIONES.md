@@ -812,6 +812,20 @@ Juan lo pidió (30 dic 2026): quien usa la guía entendía qué hacer en cada se
 - **La guía completa** (`/setup/all` y la consola) abre cada paso del backoffice con la misma imagen del menú.
 - Los caminos están en `apps/web/src/help/easy-places.ts`. `e2e/help.spec.ts` compara esa lista con el menú real: **una sección nueva del backoffice sin su camino hace fallar la prueba.**
 
+## DEC-065 · La ayuda del backoffice es la guía con dibujos, por puesto
+
+Juan lo pidió (30 dic 2026): la «Ayuda» del backoffice abría los manuales de texto en otra pestaña. Pidió que salga ahí la guía, pero solo de cómo manejar el backoffice, la caja, el mesero y la cocina, sin el montaje desde cero.
+
+- **«Ayuda» es una página del backoffice** (`/backoffice/help`) con cuatro dibujos: Backoffice, Caja, Mesero y Cocina. La abren el menú y el botón de arriba, y la ve cualquiera que haya entrado, porque no muestra datos del restaurante.
+- **Cada puesto tiene su lista** (21, 14, 14 y 8 tareas), ordenada por lo que se hace cada día y lo que pasa a veces. Una tarea puede estar en varias listas; se escribe una sola vez.
+- **Nada de montar un restaurante.** Juan lo precisó: en el backoffice va solo lo suyo. Quedan fuera poner el número UID y crear la caja, la cocina y su pantalla. Las tareas compartidas con la guía de montaje se dicen para un restaurante que ya funciona («Agregar un plato», no «Crear un plato»; `RUNNING` y `setup` en el código). El «Resumen» enlaza a esta ayuda y ya no a «Paso a paso», y los manuales por puesto ya no tienen esa pestaña.
+- **27 tareas nuevas**, las que faltaban para el trabajo de todos los días. En el backoffice: practicar, cambiar un precio, extras, acomodar las mesas, cambiar un PIN, alguien que se va, horas, ventas y cierre de un día. En la caja y el servicio: entrar y salir, para llevar, alergia, quitar un plato, cambiar de mesa, descuento, dividir la cuenta de dos formas, devolver dinero, copia del recibo y sacar dinero. En la cocina: entrar, un plato a la vez, alergia, plato anulado, recuperar un pedido y sin internet.
+- **Dentro del backoffice, el camino empieza en el menú:** se quitan la portada y el inicio de sesión, porque quien lee ya entró (`outside` en `easy-places.ts`).
+- **Los mismos dibujos en la caja y la cocina:** el «?» abre el manual del puesto y, encima, sus tareas en imágenes (`/help/{de,es}/{waiter,kitchen,manager,owner}`). Sin internet se ocultan y queda el manual de texto, que sí está guardado en el aparato (RNF-21).
+- **Idiomas:** la guía está en alemán y español. Con el backoffice en francés, italiano o inglés, el marco sale en ese idioma y la guía en alemán, con el botón para cambiarla.
+- La guía para montar un restaurante (`/help/{de,es}/setup`) no cambia, pero solo se llega con su enlace, que manda DINOLABS, o desde la consola (`/support/guide`).
+- Las listas están en `apps/web/src/help/easy-jobs.ts` y las tareas nuevas en `easy-tasks.ts`. `e2e/help.spec.ts` recorre todas, y una lista que nombra una tarea inexistente hace fallar la página.
+
 ## Decisiones abiertas (sección 20), por cerrar antes de la fase indicada
 
 | Decisión                                                                               | Antes de | Quién decide |

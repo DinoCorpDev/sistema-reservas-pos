@@ -23,9 +23,8 @@ import {
   ShieldCheckIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { helpLanguageOf } from '@/help/manuals';
 import { useServerAction } from '@/components/backoffice/use-server-action';
 import { formatDate } from '../format';
 import { activateOperation } from './actions';
@@ -59,7 +58,6 @@ export function SetupChecklist({
 }) {
   const t = useTranslations('checklist');
   const to = useTranslations('overview');
-  const locale = useLocale();
   const activate = useServerAction(activateOperation, { successMessage: t('activatedToast') });
   const percent = checklist.total === 0 ? 0 : Math.round((checklist.done / checklist.total) * 100);
   // A finished checklist folds away; it opens on demand. Pending items come first.
@@ -91,13 +89,12 @@ export function SetupChecklist({
         <span className="text-sm font-medium tabular-nums">
           {t('progress', { done: checklist.done, total: checklist.total })}
         </span>
-        {/* Step by step for an owner who sets up alone (DEC-059). */}
+        {/* How each part of the backoffice works, for an owner who sets up alone (DEC-065). */}
         {checklist.operationActivatedAt ? null : (
           <Link
-            href={`/help/${helpLanguageOf(locale)}/setup`}
-            target="_blank"
+            href="/backoffice/help/owner"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline"
-            data-testid="setup-guide"
+            data-testid="overview-help"
           >
             <BookOpenIcon className="size-4" aria-hidden />
             {t('guide')}

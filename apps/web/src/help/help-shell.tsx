@@ -6,7 +6,7 @@ import {
   HELP_CHROME,
   HELP_LANGUAGE_NAMES,
   HELP_LANGUAGES,
-  HELP_ROLES,
+  helpTabs,
   type HelpLanguage,
   type HelpRole,
 } from './manuals';
@@ -62,7 +62,7 @@ export function HelpShell({
           </div>
         </div>
         <nav className="flex flex-wrap gap-1 print:hidden" aria-label={chrome.title}>
-          {HELP_ROLES.map((key) => (
+          {helpTabs(role).map((key) => (
             <Link
               key={key}
               href={`/help/${lang}/${key}`}
